@@ -1,0 +1,2089 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[a4paper,top=25mm,bottom=26mm,left=29mm,right=29mm,footskip=30pt]{geometry}
+\usepackage{booktabs,array,microtype,titlesec}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Adam Henriksson},
+pdftitle={Ordinal sums and the equality case of the 1/3\textendash 2/3 conjecture}}
+\urlstyle{same}
+\pagestyle{plain}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{.45em}{}
+\titleformat{\subsection}[runin]{\normalfont\bfseries}{\thesubsection.}{.45em}{}[.]
+\titlespacing*{\section}{0pt}{11pt plus 2pt minus 2pt}{7pt}
+\titlespacing*{\subsection}{0pt}{9pt plus 1pt minus 1pt}{.55em}
+\newtheorem{thm}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}{Proposition}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\pre}{\prec_f}
+\newcommand{\blk}{\mathcal B}
+\newcommand{\HH}{\cite{prefix}}
+\renewcommand{\arraystretch}{1.13}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{1.25pt plus .6pt}
+\setlength{\emergencystretch}{1.4em}
+\raggedbottom
+\renewcommand{\baselinestretch}{1.045}
+\widowpenalty=7500
+\clubpenalty=6500
+\begin{document}
+\setlength{\abovedisplayskip}{6pt plus 1pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt minus 2pt}
+\setlength{\abovedisplayshortskip}{3pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 1pt}
+\newcommand{\bal}{\beta}
+\newcommand{\Lam}{\lambda}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\posi}[1]{(#1)_+}
+\newcommand{\ex}{\mathrm e}
+\newcommand{\tight}{q_{\ast}}
+\newcommand{\switch}{q_0}
+\begingroup\centering
+{\fontsize{17}{21}\selectfont\bfseries
+Ordinal sums and the equality case\\of the \mbox{1/3--2/3} conjecture\par}
+\vspace{8pt}
+{\large Adam Henriksson\par}
+\vspace{3pt}
+{\small First draft 16 December 2026\quad Revised 22 December 2026\par}
+\endgroup
+\vspace{5pt}
+\begin{list}{}{\setlength{\leftmargin}{1.6em}\setlength{\rightmargin}{1.6em}
+\setlength{\topsep}{3pt}\setlength{\parsep}{0pt}}
+\item[]\small\textbf{Abstract.}
+Let $F$ be the disjoint union of a two-point chain and a singleton.
+A finite nonchain has balance constant at most $1/3$ precisely when it
+is an ordinal sum of singletons and copies of $F$. When just one point
+has the first minimum as its sole predecessor, the insertion argument
+reduces the problem to two initial runs and $2\,873$ integer certificates. Under a condition on three-element antichains we give a
+direct proof without rank estimates. In width two we show that Ye's
+sharp gap above $1/3$ is unchanged if one compares only consecutive
+points in order of mean rank. We present a computer-assisted proof
+of this last result, verified in Lean~4. We also determine the least
+possible separation of the means over a range of comparison
+probabilities. The results have not been independently reviewed.
+\end{list}
+
+\section{The equality case}
+
+Choose a linear extension $f$ of a finite poset $P$ uniformly at random.
+Write $x\pre y$ if $f(x)<f(y)$, with ranks starting at one. Put
+\[
+  p(x,y)=\PP(x\pre y),\qquad \bal(x,y)=\min\{p(x,y),p(y,x)\},\qquad
+  \delta(P)=\max_{x\ne y}\bal(x,y).
+\]
+We take an empty maximum to be zero. The $1/3$--$2/3$
+conjecture~\cite{kislitsyn} asserts that $\delta(P)\ge 1/3$ whenever
+$P$ is not a chain. Which posets give equality?
+
+Write $F$ on the points $x,y,z$, with $x<_{F}z$ its only strict
+comparison. There are just three extensions,
+\[
+                 yxz,\qquad xyz,\qquad xzy .
+\]
+Each incomparable pair has balance $1/3$. In an ordinal sum every
+point of an earlier summand is below every point of a later one.
+The choice of a uniform extension amounts to choosing independent
+uniform extensions of the summands and concatenating them. Thus one
+can repeat $F$ and insert singletons anywhere between copies without
+changing the balance constant. Denote by $\blk$ the class of all such
+ordinal sums, including the chains.
+
+\begin{thm}\label{main}
+For every finite nonchain $P$,
+\[
+  \delta(P)\le\tfrac13\quad\Longleftrightarrow\quad
+  \delta(P)=\tfrac13\quad\Longleftrightarrow\quad P\in\blk .
+\]
+In each case $P$ has width two.
+\end{thm}
+
+Aigner~\cite{aigner} proved the characterization in width two.
+See Bai and Chan~\cite[\S1.6]{bai} for the general question.
+Sah~\cite[Conjecture~5.2]{sah} asked for a uniform gap above $1/3$
+outside $\blk$. Aguilera~\cite{aguilera} proved such a gap. The
+21 December version~\cite{previous} deduced Theorem~\ref{main} from it.
+
+Here we return to the proof of the first draft~\cite{first}.
+The three lists for $F$ suggest what to count in a larger poset.
+When the first minimum is the sole predecessor of just one point, we
+obtain three possible starts of equal probability. Delete the three
+points and fix an extension of the remaining order. The number of ways
+of putting the points back depends on two runs at the beginning of
+that extension. Proving that both runs are empty gives the required
+first summand.
+
+The first draft assumed the early rank estimates and the exclusion of
+several children at equality. Section~\ref{early} specifies the estimates
+we use from the early-prefix argument~\HH, following a strategy of
+Swee Hong Chan. Appendix~\ref{endpoint} treats the case of several
+children at the weak bound. For one child we use the same integer
+multipliers as in the first draft. Section~\ref{direct} gives a short
+proof under a condition on antichains that dispenses with both the
+early estimates and the finite calculation.
+
+There is a second question suggested by $F$. Its mean ranks are
+$4/3,2,8/3$, so the two pairs attaining $1/3$ are consecutive in order
+of mean rank. Does requiring the pair to be consecutive change the
+best bound? Sections~\ref{tests} and~\ref{neighbors} answer this in
+width two. We then ask how accurately one has to know the means to
+put a pair in its more probable order. At probability $1/3$ the answer
+comes from the same example, since the two gaps in $F$ are both $2/3$.
+
+\section{Mean ranks and deletion}\label{early}
+
+We use $i<j$ for the order of the labels and $i<_{P}j$ for the partial
+order. Number the points in increasing order of $h_i=\EE f(i)$. Denote by
+$D_i$ the set of strict predecessors of $i$, and put
+\[
+  d_i=\sum_{j\in D_i}2^{j-1},\qquad
+  T_i=\max_{j\in D_i} f(j),\qquad M_i=\EE T_i,\qquad w_i=h_i-M_i,
+\]
+with $\max\varnothing=0$. We call $d_i$ the mask of $i$. For example, mask
+$5$ means that the strict predecessors are precisely $1$ and $3$.
+The first $n$ labels form an ideal, which we denote by $[n]$. The first
+$n$ entries in an extension need not be these labels.
+
+Under the weak balance bound one can also label the points by
+majorities. Direct $x$ towards $y$ when $p(x,y)\ge2/3$. A directed
+triangle would have at least two of its three arrows respected on
+average, and no list respects all three. Thus every extension would
+respect exactly two arrows and each probability would equal $2/3$.
+The three points would be incomparable in pairs, so one could list
+them in an order respecting only one arrow. Indeed any order on an
+antichain extends to a linear extension, by listing the remaining
+predecessors of each successive point first. This contradiction proves
+transitivity. The majority order is a linear extension.
+
+\subsection{Rank estimates}
+For the forward implication assume
+$\delta(P)\le 1/3$. We use the following results of~\HH. The mean ranks
+are distinct and $p(j,i)\le1/3$ for $i<j$. With
+\[
+ D=1.688,\qquad a=0.44,\qquad b=0.0938,\qquad
+ L(r)=\max\{0.6666r,\,0.70r-0.072\}
+\]
+we have
+\begin{align}
+  |h_i-i|&\le D,\qquad h_j-h_i\ge L(j-i) \quad (j\ge i),\label{span}\\
+  h_{i+1}-h_i&\ge a+b\max(w_i,w_{i+1}). \label{adj}
+\end{align}
+See~\cite[Lemma A.6.1, Proposition A.7.1, Theorems B.1.2 and B.8.1, and
+\S3]{prefix}. For the second part of~\eqref{span}, group steps in threes.
+Each group gives at least $2.1$ and each remaining step at least $0.6666$.
+If $x<y$ are incomparable, $D_y\ne\varnothing$ and
+$B=\PP(f(x)<T_y)\le 1/3$, we use the following estimate
+from~\cite[\S8.1, (18)]{prefix}.
+\begin{equation}\label{del}
+ h_y\ \ge\ h_x+\tfrac13+C(B)(h_x-M_y+B),\qquad
+ C(B)=\frac{1-3B}{4-3B}.
+\end{equation}
+The probability bounds needed for~\eqref{del} are $p(y,x)\le1/3$ and $B\le1/3$.
+We give a proof of~\eqref{del} in Appendix~\ref{gapapp}.
+
+\begin{prop}\label{opening}
+Suppose $\delta(P)\le1/3$ and $P$ has at least two minimal points.
+Its minima are $1$ and $2$. The unique point with strict predecessor set
+$\{1\}$ is $3$.
+\end{prop}
+The first assertion and $D_3=\{1\}$ follow from the first part of
+\cite[Theorem B.1.1]{prefix}. Its assertion about a second such point
+assumes $\delta(P)<1/3$. We do not apply that assertion. In
+Appendix~\ref{endpoint} we prove that the argument excluding two or more
+such points works also at equality.
+
+\subsection{Deleting an ideal}
+Let $e(Q)$ be the number of linear extensions of $Q$ and
+$\operatorname{Min}(Q)$ its set of minimal points. Write $H_Q(A)$ for the expected
+first rank of a member of $A$ in a uniform extension of $Q$, with value
+$|Q|+1$ for the empty set. Write $r_Q(i)$ for the probability of starting
+with $i$, and put $r_Q(i)=0$ for a nonminimal point. Here is an
+elementary proof of the deletion inequalities used in~\HH.
+
+\begin{lemma}\label{deletion}
+If $I$ is an ideal of $Q$, $A\subseteq Q\setminus I$ and $i\notin I$, then
+\[
+ H_{Q\setminus I}(A)\le H_Q(A),\qquad
+ r_{Q\setminus I}(i)\ge r_Q(i).
+\]
+\end{lemma}
+\begin{proof}
+It suffices to remove one minimum $u$. Put $R=Q-u$ and argue by induction
+on $|Q|$, the empty order being immediate. If $i\ne u$ is minimal in $Q$,
+let $S_i$ be the set of its strict successors. Inserting $i$ into a list of
+$Q-i$ gives as many slots as the first rank of $S_i$. Thus
+\[
+ r_Q(i)=\frac{e(Q-i)}{e(Q)}=\frac1{H_{Q-i}(S_i)}.
+\]
+Use the induction hypothesis to delete $u$ from $Q-i$. This proves
+$r_R(i)\ge r_Q(i)$, also true for a new minimum of $R$.
+
+Condition now on the first point. If it is $i\ne u$ outside $A$, remove
+$u$ from $Q-i$ by induction. This gives
+\[
+ H_Q(A)\ge 1+r_Q(u)H_R(A)+
+ \sum_{i\in\operatorname{Min}(R)\setminus A}r_Q(i)H_{R-i}(A).
+\]
+For $R$ nonempty the corresponding equality for $H_R(A)$ has no middle
+term and has $r_R(i)$ in the sum. The differences $r_R(i)-r_Q(i)$ over
+all minima of $R$ sum to $r_Q(u)$, and each $H_{R-i}(A)$ in the sum is
+at most $H_R(A)$ by induction. Subtraction proves the claim. If $R$ is
+empty it is immediate.
+\end{proof}
+
+After erasing one point $i$ from a uniform extension, its position,
+conditional on the remaining list, is uniform on the legal slots. Averaging
+the end ranks gives
+\begin{equation}\label{slots}
+ 2h_i=M_i+\EE\min_{i<_{P}j} f(j),
+\end{equation}
+with empty minimum $|P|+1$. If $i$ is minimal in $Q$ the slots start at
+one. Under the law obtained by erasure, their number $K$ satisfies
+$\EE K=2h_i^Q-1$ and $\EE(1/K)=r_Q(i)$, where $h_i^Q$ denotes mean
+rank in $Q$. Consequently
+\begin{equation}\label{jensen}
+ r_Q(i)\ge \frac1{2h_i^Q-1}.
+\end{equation}
+The law after erasure generally differs from the uniform law on $Q-i$.
+
+We shall also use the following consequence of Lemma~\ref{deletion}.
+If $R$ is an upper set and every member has at least $k$ predecessors
+in $Q$, then
+\[
+                        k+h_u^R\le h_u^Q\qquad(u\in R).
+\]
+Indeed, condition on the first $k$ entries, all of which lie outside
+$R$. The remaining list is uniform on the order left by this prefix.
+Deleting the rest of $Q\setminus R$ can only decrease the expected
+first rank of the singleton $\{u\}$.
+
+\section{The initial three points}\label{runs}
+
+Suppose there is no least point. We may append a chain of any required
+length above $P$ so that all subsequent labels used below exist. This
+changes neither the old ranks nor any of their comparison probabilities.
+The two minima and the point with mask $1$ are original points, since
+every added point is above both minima.
+
+We use only the following part of Proposition~\ref{opening}. The first
+two points in the majority order, $1$ and $2$, are the only minima,
+and at most one point has $1$ as its sole strict predecessor. In fact
+there must be such a point.
+Otherwise the only possible starts are $2$ and $12$, and interchanging
+the first two entries would give $p(2,1)\ge1/2$. For the moment write
+$3$ for this point, without assuming its majority rank.
+
+The starts $2$, $12$ and $13$ exhaust the
+possibilities. A string specifies consecutive entries starting in position
+one. The first event puts $2$ before $1$. Interchanging $1$ and $2$ sends
+the second event bijectively to the start $21$, contained in the first.
+The last event puts $3$ before $2$. Since $2$ is second in the
+majority order, $p(3,2)\le1/3$. All three probabilities are at most
+$1/3$, so all are $1/3$. In particular $p(2,1)=p(3,2)=1/3$,
+and every extension beginning with $2$ begins with $21$. A point with mask $2$ could immediately follow $2$, so
+there is none. It follows that every point beyond the first three lies
+above $1$ and at least one of $2,3$.
+
+Let $R=P\setminus[3]$. In a uniform extension of $R$, let $U$ count the
+entries before the first successor of $3$, and $V$ the entries before the
+first successor of $2$, taking the whole list if necessary. Put
+\[
+ X=\{i:d_i=3\},\qquad Y=\{i:d_i=5\}.
+\]
+If $U>0$ the first entry belongs to $X$, and if $V>0$ it belongs to $Y$. Conversely these starts give positive runs, so $UV=0$.
+For a fixed list of $R$ the starts $12$, $21$ and $13$ admit respectively
+$1+U$, $1+U$ and $1+V$ insertions. Equality of their probabilities gives
+\begin{equation}\label{tilt}
+ \EE_R U=\EE_R V=t,\qquad
+ \PP_P(f|_R\in A)=
+ \frac{\EE_R[(3+2U+V)\ind_A]}{3(1+t)}
+\end{equation}
+for any event $A$ concerning the order on $R$. Here $f|_R$ denotes
+the list obtained by striking out the labels $1,2,3$ from $f$.
+
+If $t=0$, all minima of $R$ lie above both $2$ and $3$. Hence
+$P=F\oplus R$. We shall exclude $t>0$. Assume it from now on, so both
+$X$ and $Y$ are nonempty. Put $\rho=t/(1+t)$.
+
+\subsection{Some consequences of insertion}
+For $W=U$ or $V$, after any $k$ entries still in the run the expected
+remaining length is at most $t$, by Lemma~\ref{deletion} applied to the
+set of successors. Taking $k=1$ and then summing over $k\ge1$ gives
+\[
+ \PP_R(W>0)\ge\rho,\qquad
+ \tfrac12\EE_R W(W-1)=\sum_{k\ge1}\EE_R(W-k)_+\le t^2.
+\]
+Thus $2\rho\le1$ and $t\le1$. Averaging the rank of the point inserted
+last in each of the three starts gives
+\begin{equation}\label{means}
+ h_1=\tfrac43,\quad
+ h_2=2+\frac{\EE_R V(V+1)}{6(1+t)}\le2+\tfrac t3,\quad
+ h_3=\tfrac83+\frac{\EE_R U(U+1)}{3(1+t)}\le\tfrac83+\tfrac{2t}3 .
+\end{equation}
+The expected last predecessor ranks for masks $3,5,7$ are respectively
+$h_2+1/3$, $h_3$ and $h_2+h_3-5/3$. Indeed the first of $1,2$ has rank
+one, and the first of $2,3$ has rank one on the start $21$ and two
+otherwise. The counts of slots which leave at least one run entry before
+the inserted point give
+\begin{equation}\label{marks}
+ \PP_P(\exists i\in X:\ i\pre 3)=2\rho/3,\qquad
+ \PP_P(\exists i\in Y:\ i\pre 2)=\rho/3.
+\end{equation}
+In particular any remaining point precedes $3$ with probability at
+most $2\rho/3\le1/3$, since the first such point before $3$ must
+belong to $X$. Hence $3$ is indeed third in the majority order.
+Finally, condition on the first two entries and delete the remaining
+member of $[3]$. Lemma~\ref{deletion} gives
+\begin{equation}\label{shiftr}
+ h_i^R\le h_i-2\qquad(i\in R).
+\end{equation}
+
+\subsection{The labels in the two runs}
+If $i\in X\cup Y$, use~\eqref{adj} on both sides of $i$ and
+\eqref{span} at $i-1,i+1$. Then
+\[
+  w_i\le (1+D-a)/b<24,\qquad
+  h_i<24+10/3,\qquad i\le29 .
+\]
+In particular a fixed finite set of labels suffices, even if $P$ is large.
+
+\begin{lemma}\label{singleton}
+If one of $X,Y$ consists of a single point $u$, then $u$ has smaller
+label than every point of the other set. In particular $|X|+|Y|\ge3$.
+\end{lemma}
+\begin{proof}
+Write $r_i=r_R(i)$ and let $v$ be in the other set. All original minima of
+$R$ except $u$ stop the run belonging to $u$. As long as that run
+continues, these minima remain available. By Lemma~\ref{deletion} the
+probability of continuing at the next step is at most $r_u$. We have
+$0<r_u<1$ and the list is finite. Comparison with the infinite geometric
+series gives
+\[
+  t<\frac{r_u}{1-r_u},\qquad r_u>\rho,\qquad r_v\le t .
+\]
+Let $S$ be the first rank of $u,v$ in $R$ and $p$ the probability there
+that $u$ precedes $v$. Until either appears, the conditional probability of
+taking $u$ next is at least $r_u$. Summing over the possible positions gives
+$p\ge r_u\EE_R S$. When $u$ occurs first, condition on the prefix up to
+and including $u$. The mean remaining rank of $v$ is at most $h_v^R$.
+Thus $h_v^R\le\EE_R S+p h_v^R$ and
+\[
+  p\ge\frac{r_u h_v^R}{1+r_u h_v^R}>\tfrac13,
+  \qquad h_v^R\ge\frac{1+1/r_v}2\ge\frac{1+1/t}2
+\]
+by~\eqref{jensen}. A positive run belonging to $u$ begins with $u$,
+so in~\eqref{tilt} it contributes at least $t$ to the numerator for
+the event $u\pre v$. Hence
+$\PP_P(u\pre v)\ge(3p+t)/(3+3t)>1/3$. This forces $u<v$.
+If both sets were singletons the two conclusions would be incompatible.
+\end{proof}
+
+\subsection{An argument without rank estimates}\label{direct}
+Call $S$ a final ordinal summand of $P$ if every point outside $S$ is
+below every point in $S$. We allow $S=P$.
+
+\begin{thm}\label{antichain}
+Suppose that in every final ordinal summand $S$, each member of each
+three-element antichain in $S$ has at least two distinct strict
+predecessors in $S$. If $P$ is a nonchain with $\delta(P)\le1/3$, then $P\in\blk$,
+$\delta(P)=1/3$ and $P$ has width two.
+\end{thm}
+
+The condition is automatic in width two. For an example of width three
+take $a<c<x$, $b<y,z$ and $c<y,z$, with no further relations except
+those forced by transitivity. The only three-element antichain is
+$\{x,y,z\}$. The incomparability graph is connected, so there is no
+proper nonempty final ordinal summand.
+
+\begin{proof}
+Assume $\delta(P)\le1/3$. Split off a least point if there is one.
+Otherwise choose two minima $x,y$, named so that $p(y,x)\le1/3$.
+The points incomparable with $y$ form a chain, since $y$ has no
+predecessors. Its first point is $x$. Until $y$ occurs the extension
+must read off an initial segment of this chain.
+
+Put $C_j=\PP(f(y)\le j)$ and $C_0=0$. The increments of $C_j$ are
+nonincreasing, by moving $y$ one position to the left. If the chain
+has a $j$th point $u_j$, then $C_j=p(y,u_j)$. Beyond its length
+$C_j=1$. Hence no $C_j$ lies strictly between $1/3$ and $2/3$.
+If $C_2\le1/3$, all later increments are at most $C_2/2\le1/6$,
+which makes it impossible to reach one. On the other hand
+$C_2\le2C_1\le2/3$. Thus $C_2=2/3$.
+
+There is a second point $z$ of the chain and $p(z,y)=1/3$.
+Its only predecessor is $x$. Every point other than $x,y,z$ is
+above $y$ or above $z$. The three starts and~\eqref{tilt} therefore
+apply with $x,y,z$ in the roles of $1,2,3$. If $t>0$, both $X$ and
+$Y$ are nonempty. The proof of Lemma~\ref{singleton} gives
+$p(u,v)>1/3$ in the singleton case before making any use of the labels.
+Two singletons would give both strict inequalities for the same pair.
+Consequently one set contains two distinct minima of the remainder.
+Together with the point they both miss, either $z$ or $y$, they form
+a three-element antichain. But $z$ has only one predecessor and $y$
+has none. This is a contradiction.
+
+Thus $t=0$ and we may split off $F$. Every final ordinal summand of
+the remaining order is one of $P$, so the same argument applies until
+nothing remains. The converse and the width assertion follow by
+considering each summand separately.
+\end{proof}
+
+\subsection{A lower bound on the common mean}
+We return to the general case. As before we assume $t>0$ and use the
+labels in increasing order of mean rank.
+
+\begin{lemma}\label{small}
+The common mean $t$ exceeds $0.07$.
+\end{lemma}
+\begin{proof}
+Suppose $t\le t_0=0.07$ and put
+\[
+ M=(8+2t_0)/3,\qquad B_0=2t_0/(3+3t_0),\qquad
+ g(h,M)=h+a+b(h-M).
+\]
+For $i\in X\cup Y$ we have $M_i\le M$. If $i\ge19$, then $x=i-1$
+is incomparable with $i$. If $f(x)<T_i$, then $x$ occurs before $2$
+or $3$, as appropriate, since $x$ is above $1$. The first point of the
+corresponding run must already have occurred, possibly at $x$ itself.
+By~\eqref{marks} we have $B\le B_0$ in~\eqref{del}. With $A=i-1-D$,
+\[
+  h_i\ge h=A+\tfrac13+C(B_0)(A-M),\qquad
+  i+1+D\ge h_{i+1}\ge g(h,M).
+\]
+But $g(h,M)-(i+1+D)>0.045$ at $i=19$ and increases with $i$.
+Thus every $i\in X\cup Y$ is at most $18$.
+
+Take $z=i+1$. From~\eqref{tilt} and $p(i,z)\ge2/3$ we obtain
+$2(1+t)\le3\PP_R(i\pre z)+3t$, using $\pre$ here in $R$. Inserting $i$
+into a list of $R-i$ gives at most $f_{R-i}(z)$ positions before $z$.
+Since $i$ is minimal in $R$, Lemma~\ref{deletion} and~\eqref{shiftr} give
+\[
+ \frac{2-t}{3}\le\PP_R(i\pre z)
+ \le\frac{e(R-i)}{e(R)}h_z^{R-i}
+ \le r_R(i)(i-1+D).
+\]
+By Lemma~\ref{singleton} at least two points belong to the same set.
+Their first probabilities sum to at most $t$. Using the two largest
+possible labels gives
+\[
+ t\ \ge\ \frac{2-t_0}{3}
+    \left(\frac1{16+D}+\frac1{17+D}\right)
+   =\frac{4387855}{61978752}>0.07,
+\]
+a contradiction.
+\end{proof}
+
+\section{The first eight labels}\label{survival}
+
+\begin{lemma}\label{eight}
+At least one label in $[8]$ has mask $3$ or $5$.
+\end{lemma}
+\begin{proof}
+If not, each of $4,\ldots,8$ lies above all of $[3]$. Indeed the first
+point above $1,2$ but not $3$ would have mask $3$, and likewise for $5$.
+Consider the $r$th of the five points to occur, in the order of the
+extension. An $X$ point has already occurred before $3$ with probability
+$2\rho/3$. Otherwise, when the last of $[3]$ occurs, no $X$ point has
+occurred and every $X$ point is available. Until the first $X$ is chosen
+the next entry belongs to $X$ with conditional probability at least $\rho$.
+Indeed we have deleted an ideal from $R$ and can use
+Lemma~\ref{deletion}. The conditional statement is applied to each actual
+prefix ending with the last point of $[3]$.
+
+Consequently the probability that no $X$ precedes the $r$th of the five
+points is at most $(1-2\rho/3)(1-\rho)^r$. For $Y$ the bound is
+$(1-\rho/3)(1-\rho)^r$. Counting the first point of each kind, if present,
+bounds the expected rank of the $r$th point from below by
+$5+r-(2-\rho)(1-\rho)^r$. The sum of the five ranks is
+$\sum_{i=4}^8 f(i)$ in every list. By~\eqref{span},
+\begin{equation}\label{surv}
+ h_8\ge H(\rho):=\frac15\sum_{r=1}^5
+   \bigl(5+r-(2-\rho)(1-\rho)^r+L(5-r)\bigr).
+\end{equation}
+
+By Lemma~\ref{singleton}, three distinct labels in $X\cup Y$ must now
+lie between $9$ and $29$. We give the rational calculation ruling this out. Fix $l\le t\le u$, set
+$M=(8+2u)/3$, and start with $i=8$, $h=H(l/(1+l))$. The meaning of
+a pair $(i,h)$ is that $h_i\ge h$, with $i$ the last label considered.
+For each candidate next label $j>i$, $j\le29$, put
+\[
+ x=j-1,\qquad A=\max\{x-D,\,h+L(x-i)\}.
+\]
+If $8<i<x$, also include $g(h,M)+L(x-i-1)$ in the maximum, using
+the first gap separately. Thus $h_x\ge A\ge M$. For the first label take
+$B_*=0$, since every earlier label from $4$ on is above $[3]$.
+For the second and third take $B_*=2u/(3+3u)$ by~\eqref{marks}. Use
+\begin{equation}\label{transition}
+ h'=\max\left\{j-D,\ \frac{A+a-bM}{1-b},\
+ A+\tfrac13+C(B_*)(A-M)\right\}.
+\end{equation}
+The three entries bound $h_j$ from below by~\eqref{span},
+\eqref{adj} and~\eqref{del}. Discard this choice if
+$\Delta=g(h',M)-(j+1+D)>0$. Otherwise retain $(j,h')$. For a given
+$j$ it suffices to retain the smallest surviving $h'$, since each
+subsequent lower bound is increasing in it.
+
+The table gives the numbers of distinct labels retained after one and two
+steps, and a lower bound for $1000\Delta$ at the third step, rounded down.
+All endpoints are included.
+\begin{center}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$100[l,u]$ & $[7,15]$ & $[15,23]$ & $[23,30]$ & $[30,40]$ & $[40,55]$ & $[55,100]$\\
+\midrule
+First step & 9&9&10&10&10&10\\
+Second step & 11&12&10&12&12&13\\
+Third step, $1000\Delta$ &389&256&1009&356&192&145\\
+\bottomrule
+\end{tabular}
+\end{center}
+These $1\,775$ transitions leave no third label. By Lemma~\ref{small}
+and $t\le1$ the intervals exhaust the possibilities.
+\end{proof}
+
+\section{Bounds for a later occurrence}\label{late}
+
+Fix a prefix $[n]$ of labels, $6\le n\le10$. Call points outside $[n]$
+exterior. For $p=2,3$ write
+\[
+ I_p=\ind_{\{\text{some exterior point precedes }p\}},\qquad
+ J_p=\ind_{\{f(n)<f(p)\}}.
+\]
+If mask $3$ is absent, any point of $R$ before $3$ is preceded by,
+or is itself, a point of $X$, necessarily exterior. It follows that
+\begin{equation}\label{mark4}
+ \EE I_3=2\rho/3>130/3000 .
+\end{equation}
+Here we used~\eqref{marks} and Lemma~\ref{small}.
+
+A mask $q=3$ or $5$ must occur later if it is absent from the prefix.
+The same is true if it occurs just once in the prefix and a point of the
+other mask has smaller label, by Lemma~\ref{singleton}. The next estimate
+allows one to use this information without specifying how late the
+occurrence is.
+
+\begin{lemma}\label{later}
+Suppose that $d_y=q$ for some $y>n$. For the two choices
+\[
+ (q,p,M,K)=(3,2,8/3,3.410)\quad\text{or}\quad
+            (5,3,10/3,3.620)
+\]
+we have, for $7\le k\le n$,
+\begin{equation}\label{latercap}
+ h_k\le 0.70k+K+12\,\EE(I_p+J_p).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $x=y-1$. Then $x$ is incomparable with $y$ and is above $1$.
+Thus $B=\PP(f(x)<T_y)=\PP(x\pre p)\le1/3$. According as $x>n$ or $x=n$, the event is
+counted by $I_p$ or $J_p$. We prove the stronger bound with $12B$.
+
+If this bound fails, displacement at $k\le10$ gives
+$B<d=(3+D-K)/12$. By~\eqref{span},
+\[
+ h_x\ge A=\max\{x-D,\ 0.70x+K-0.072+12B\}.
+\]
+Now $M_y\le M$, so~\eqref{del} and the gap following $y$ require
+\[
+ G(B,x):=(4-3B)\left[
+ g\bigl(A+\tfrac13+C(B)(A-M),M\bigr)-x-2-D
+ \right]\le0 .
+\]
+For fixed $B$ this expression decreases up to
+$x_0(B)=(K-0.072+D+12B)/0.30$ and increases thereafter. Indeed the
+two slopes, divided by $4-3B$, are
+$0.70(1+b)(1+C(B))-1<0$ and $(1+b)(1+C(B))-1>0$.
+
+Let $j=\lceil x_0(0)\rceil$ and choose $B_*$ so that $x_0(B_*)=j$.
+For $0\le B\le B_*$ the minimum over integers is attained at $j-1$
+or $j$. For $B_*\le B\le d$ use the lower bound at the real minimum
+$x_0(B)$. On each of these three paths the expression is concave in $B$.
+For constant $x=j$ it is affine, for $x=j-1$ the coefficient of $B^2$
+is $-72(1+b)$, and for $x=x_0(B)$ it is $120-240(1+b)$.
+It suffices to test the endpoints. The last five columns give
+$\lfloor1000G\rfloor$ there, in the order
+\[
+ (0,j-1),\quad (0,j),\quad (B_*,j-1),\quad (B_*,j),\quad(d,x_0(d)).
+\]
+\begin{center}
+\begin{tabular}{@{}cccrrrrr@{}}
+\toprule
+$q$ & $j$ & $B_*$ & 1 & 2 & 3 & 4 & 5\\
+\midrule
+3 & 17 & $37/6000$ & 57 & 290 & 278 & 97 & 1325\\
+5 & 18 & $41/3000$ & 54 & 780 & 529 & 335 & 1356\\
+\bottomrule
+\end{tabular}
+\end{center}
+All entries are positive, a contradiction.
+\end{proof}
+
+\section{The finite calculation}\label{scores}
+
+We give the verification in some detail because bounding the number of
+labels says nothing about the number of exterior points. We use a linear
+combination of random variables, each with nonpositive expectation.
+We call the combination a score. Its conditional mean will be positive
+for every fixed order of the exterior points.
+
+\subsection{The list of prefixes}
+Start with the three masks $(0,0,1)$. At a word of length $n$, append
+in turn the mask of every ideal of the word having mask at least $3$.
+These are exactly the allowed predecessor sets after the restrictions
+of Section~\ref{runs}. Stop at a word for which a score is supplied or,
+at length eight, when neither mask $3$ nor mask $5$ occurs. The latter
+case is excluded by Lemma~\ref{eight}. The complete traversal gives
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Number of labels & 6 & 7 & 8 & 9 & 10\\
+\midrule
+Prefixes with a score & 56 & 378 & 835 & 1322 & 282\\
+Excluded by Lemma~\ref{eight} & 0 & 0 & 144 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+No word has to be extended beyond ten. This enumeration uses the labels in order of mean rank.
+
+\subsection{Upper bounds on ranks}
+For a word of length $n$ start with
+\[
+ (C_1,C_2,C_3)=(1.334,2.334,3.334),\qquad C_j=j+D\quad(j\ge4).
+\]
+Use the upper bounds $m_0=0$, $m_1=1.334$, $m_3=2.667$, $m_5=3.334$,
+$m_7=4$ on the expected last predecessor rank of a point with the indicated
+mask. These follow from~\eqref{means} and the calculation after it.
+
+Work backwards from $j=n$ to $2$. Lower $C_{j-1}$ to at most
+$C_j-0.666$. For each $i\in D_j$ lower $C_i$ to at most $C_j-1$ and,
+if $m_{d_i}$ is given, to at most $(C_j+m_{d_i})/2$ rounded up to
+thousandths. These operations preserve $h_i\le C_i$ by~\eqref{span}
+and~\eqref{slots}, since $j$ is a successor of $i$.
+
+\subsection{Tails}
+Each row has an integer $H$, the maximum depth allowed for
+the calculation over exterior entries. For $1\le i\le n$ and
+$0\le m<n$ we need an upper bound $p_{im}$ on
+$\PP(f(i)>H+1+m)$. Put $c=|D_i|$ and $s=H+1+m-c$.
+If $s\le0$ or $C_i-c\ge s+1$, use $p_{im}=1$. Otherwise take the
+least $z$ in $\{1,\ldots,10000\}/10000$ satisfying
+\[
+  \sum_{j=0}^s z^j\ge C_i-c
+\]
+and round $z^s$ up to millionths to obtain $p_{im}$.
+
+To see this, the rank of $i$ has a log-concave mass function by
+Stanley's theorem~\cite[Theorem 3.1]{stanley}. Its support is an
+interval, since adjacent swaps of incomparable points connect all
+extensions. Indeed, move the first point of the desired list to the front
+and proceed inductively. The tails $t_j=\PP(f(i)>c+j)$ are log-concave
+as well. On the support, the ratio of a tail to its first mass is a sum
+of products of successive mass ratios, each nonincreasing as the starting
+rank increases. Thus the fraction of a tail removed at the next step
+is nondecreasing. As $t_0=1$, for $s>0$ and $t_s>0$ we obtain
+\[
+ C_i-c\ge\EE(f(i)-c)=\sum_{j\ge0}t_j
+ \ \ge\ \sum_{j=0}^s t_s^{j/s}.
+\]
+It follows that $t_s\le z^s$. The assertion is immediate if $t_s=0$.
+
+\subsection{The rows}\label{coeffs}
+A row of \texttt{scores.txt} begins with $n$, a type $q$, the horizon $H$
+and the masks $d_1,\ldots,d_n$. The remaining integers are nonnegative
+multipliers on the following expressions, in order.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item $f(i)-C_i$ in increasing order of $i$.
+\item $\ind_{\{j\pre i\}}-1/3$ for incomparable $i<j$, in increasing
+order of $j$, then $i$. Next come the negatives of the expressions for
+$(1,2)$ and $(2,3)$. Both have mean zero by the three starts.
+\item For type $0$ there is no further term here. For type $4$ use
+$130/3000-I_3$ when mask $3$ is absent, by~\eqref{mark4}. For type
+$3$ or $5$ use
+\[
+ f(k)-0.70k-K-12(I_p+J_p),\qquad 7\le k\le n,
+\]
+in increasing order of $k$, with the parameters of Lemma~\ref{later}.
+The row must satisfy one of the two conditions before that lemma.
+\item $\ind_{\{f(i)>H+1+m\}}-p_{im}$ in increasing order of $i$ and
+then $m$, for the $n^2$ choices above.
+\end{enumerate}
+Thus each score has nonpositive expectation. The roles of the two
+comparisons with mean zero and the use of predecessor masks also occur
+in Heilman's stability calculations~\cite{repo}. The rows used here are
+those of~\cite{first}.
+
+\subsection{Conditioning on the order of the exterior points}
+Fix a linear extension of the exterior. The compatible interleavings
+are equiprobable. For its first $k$ points let $G_k$ be the union of
+their sets of predecessors in $[n]$. Then
+\[
+ \varnothing=G_0\subseteq G_1\subseteq\cdots\subseteq[n].
+\]
+The condition at the $k$th exterior entry is precisely that $G_k$ must
+already have appeared. There are no constraints in the opposite direction
+because $[n]$ is an ideal. If there is a first exterior entry then $G_1$
+contains $\{1,2\}$ or $\{1,3\}$. We allow every nested sequence of ideals
+with this property, including repetitions.
+
+Multiply a score by $3\,000\,000$ to make it integral. Write $z$ for
+its constant term, $\alpha_i$ for the coefficient of $f(i)$, $\tau_{im}$
+for the coefficient of the tail indicator, $\beta_{ij}$ for the coefficient
+of $\ind_{\{j\pre i\}}$ and $\epsilon$ for the coefficient of $I_p$.
+The term involving $J_p$ has been included in $\beta_{pn}$. Absent
+coefficients are zero. If $i$ is last among a named ideal $U$ at rank
+$r$, its contribution is
+\begin{equation}\label{charge}
+ c(U,i,r)=r\alpha_i+
+ \sum_{m:\,r>H+1+m}\tau_{im}+\sum_{\substack{j\in U\\j>i}}\beta_{ij}.
+\end{equation}
+This is nondecreasing in $r$ for fixed $U,i$, even when a comparison
+coefficient is negative.
+
+Fix a history $G_1,\ldots,G_k$. For $U\supseteq G_k$ let $N_k(U)$
+count strings consisting of the points of $U$ and the first $k$ exterior
+entries, respecting all conditions so far. Let $A_k(U)$ sum their scores,
+including the constant, the contributions~\eqref{charge} of the points
+present, and the exterior indicator if $k>0$. Initialize
+$(N_0,A_0)(\varnothing)=(1,z)$. Obtain each other pair by adding the
+following contributions, according to the last entry.
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item If $k>0$, the last entry can be exterior. Add
+\[
+ (N_{k-1}(U),\,A_{k-1}(U)+N_{k-1}(U)\epsilon
+     \ind_{\{k=1,\ p\notin U\}}).
+\]
+When there is no mark the added charge is zero.
+\item For each maximal $i$ of $U$ outside $G_k$, let $V=U\setminus\{i\}$.
+If $i$ is last, add
+\[
+ (N_k(V),\,A_k(V)+N_k(V)c(U,i,k+|U|)).
+\]
+\end{itemize}
+Each string is counted once. In particular $A_k([n])$ is the total if
+the exterior list ends here.
+
+\begin{lemma}[Stopping the calculation]\label{stop}
+At each visited history require $A_k([n])>0$. Visit all allowed first
+ideals. At depth $k\ge1$ put $L_k([n])=0$ and, for proper ideals $U$,
+put
+\begin{equation}\label{lower}
+ L_k(U)=\min_i\{c(V,i,k+2+|U|)+L_k(V)\},\qquad V=U\cup\{i\},
+\end{equation}
+where $i\notin U$ and $V$ is an ideal. It suffices to visit the next
+ideal $G\supseteq G_k$ only if some $U\supseteq G$ has
+\begin{equation}\label{neg}
+ A_k(U)+N_k(U)L_k(U)<0.
+\end{equation}
+If at depth $H$ no such $U$ remains, every finite exterior list gives
+strictly positive total score.
+\end{lemma}
+\begin{proof}
+Suppose the next ideal is $G$ and partition interleavings by the set
+$U$ present immediately before exterior entry $k+1$. Necessarily
+$U\supseteq G$. For a fixed suffix starting with that entry, every
+counted string for $U$ can precede the suffix, since the restrictions
+on the suffix depend only on $U$ and the exterior history. The mark is
+already decided. Keep the order of the remaining named points and put
+them consecutively just after entry $k+1$. This can only decrease their
+contributions, by~\eqref{charge}. Minimizing over all such orders gives
+\eqref{lower}. Thus the sum for that suffix is bounded below by the
+left side of~\eqref{neg}.
+
+If the next ideal is skipped, each part of the partition has nonnegative
+total. The part $U=[n]$ always occurs and contributes $A_k([n])>0$.
+This supplies strict positivity even if some lower bounds are zero.
+If the next ideal is visited, compute its totals using all strings again.
+Any given finite list either ends at a visited history or has a first
+skipped step. This proves the assertion, including the empty exterior.
+\end{proof}
+
+\subsection{Verification}
+The accompanying \texttt{verify.py} checks the two short tables, the
+prefix traversal, the hypotheses on each row and all the rational bounds.
+It expands the $2\,873$ rows, which have $19\,719$ nonzero multipliers.
+The integer calculation in \texttt{score\_rows.cpp} applies Lemma~\ref{stop}.
+It visits $140\,999\,344$ nonempty histories, with maximum depth $30$.
+All the strict tests at the full ideal hold and no branch is left open.
+Consequently the score has positive expectation conditional on every
+exterior order. Its unconditional expectation was nonpositive. This
+contradiction proves $t=0$.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+A linear extension of an ordinal sum is a concatenation of extensions of
+the summands. In particular the induced order on each summand is
+uniform. If a least point exists, split it off. Otherwise
+Proposition~\ref{opening} and the conclusion $t=0$ give an initial
+summand $F$. This summand belongs to the original poset, so any
+appended chain can be discarded. All comparisons on the remaining
+summand have the same probabilities as before. Induction, stopping at
+a chain or the empty order, gives $P\in\blk$.
+
+Conversely, a nonchain in $\blk$ contains at least one summand $F$.
+The three lists of that summand are equiprobable, and comparisons between
+summands are deterministic. Hence $\delta(P)=1/3$. Every antichain is
+contained in one summand, so the width is two.
+\end{proof}
+
+\section{Which comparisons are needed?}\label{tests}
+
+In a nonchain belonging to $\blk$ every incomparable pair has
+balance $1/3$. The two incomparable pairs in each copy of $F$ are
+neighbors in the order of mean rank. To see which part of this
+observation extends to other posets, we first consider an arbitrary
+list, and allow the distribution on extensions to vary.
+
+Let $\sigma$ be a linear extension of an $n$-point poset $P$. Write $a\lhd b$ when $a$
+is earlier in $\sigma$, and $a<b$ for strict comparison in $P$.
+For $a\lhd b$, let $E_{ab}$ be the set of linear extensions placing
+$b$ before $a$. Denote by $\cT_\sigma$ the set of pairs $a\lhd b$
+such that $a,b$ are incomparable and every point strictly between
+them in $\sigma$ is incomparable with both.
+
+\begin{lemma}\label{inside}
+For any incomparable $a\lhd b$ there is a pair $(u,v)\in\cT_\sigma$
+in the closed interval from $a$ to $b$ with $E_{ab}\subseteq E_{uv}$.
+The inclusion is strict if $(a,b)\notin\cT_\sigma$.
+\end{lemma}
+\begin{proof}
+Suppose $a\lhd z\lhd b$. If $a<z$, then $E_{ab}\subseteq E_{zb}$.
+Here $z$ and $b$ are incomparable. The inclusion is strict, since an
+extension can place $a,b,z$ in that order. To see this, list the ideal
+generated by $a$, then the remaining part of the ideal generated by $b$,
+then everything else, respecting $P$ in each part. Similarly, if $z<b$,
+then $E_{ab}\subsetneq E_{az}$, as witnessed by the order $z,a,b$.
+Repeat until neither step is possible.
+\end{proof}
+
+A distribution $\mu$ on the linear extensions has \emph{strict majority
+order} $\sigma$ if $\mu(E_{ab})<1/2$ whenever $a\lhd b$. In this case
+$\mu(E_{ab})$ is the balance of the comparison under $\mu$.
+We ask which pairs have to be specified in advance if their exact
+probabilities are to decide whether every balance is at most $q$.
+The order $P$ and list $\sigma$ are given. The law $\mu$ may vary.
+
+\begin{thm}\label{minimal}
+Fix $0<q<1/2$. A set of comparisons decides this question for every
+full-support law with strict majority order $\sigma$ if and only if
+it contains $\cT_\sigma$. For $1\le w\le n$, the largest possible size
+of $\cT_\sigma$ on $n$ points of width at most $w$ is
+\[
+ (w-1)n-\binom{w}{2}.
+\]
+\end{thm}
+
+\begin{proof}
+Sufficiency follows by taking probabilities in Lemma~\ref{inside}.
+For necessity take $(a,b)\in\cT_\sigma$. Write the relevant part of
+$\sigma$ as $aMb$, where $M$ is the intervening list. Keeping the rest
+fixed, form the four extensions
+\[
+ u=a b M,\qquad v=M a b,\qquad u'=b a M,\qquad v'=M b a .
+\]
+They are valid by the definition of $\cT_\sigma$. Each primed word
+differs from its unprimed partner only in the comparison of $a,b$.
+An inversion common to the two primed words must involve $b$ in
+the first and $a$ in the second, so it can only be $(a,b)$.
+
+Let $U$ be the uniform law and $\Delta_l$ the point mass at $l$. Put
+\[
+ \epsilon=\tfrac14\min(q,1/2-q),\qquad
+ c=(q+\epsilon)/2,\qquad
+ \nu=\epsilon U+(1-\epsilon-2c)\Delta_\sigma .
+\]
+Compare $\nu+c(\Delta_u+\Delta_v)$ with
+$\nu+c(\Delta_{u'}+\Delta_{v'})$. Both have full support and strict
+majority order $\sigma$, since $\epsilon+2c<1/2$. Every comparison
+other than $(a,b)$ has the same probability in both laws, with
+inversion probability at most $\epsilon+c\le q$. The remaining
+inversion has probability at most $\epsilon$ in the first law and at
+least $2c>q$ in the second. This proves necessity even if the decision
+rule can use all other probabilities jointly.
+
+For a fixed $b$, its earlier partners in $\cT_\sigma$ form an antichain
+together with $b$. Indeed, if $a\lhd a'\lhd b$ and $a,a'$ were
+comparable in $P$, then $a'$ would rule out $(a,b)$. Hence the number
+of pairs is at most $\sum_{i=0}^{n-1}\min(i,w-1)$, as claimed.
+On $1,\ldots,n$ take $i<_P j$ exactly when $i+w\le j$, and use
+the natural list. A set of $w$ consecutive points is an antichain,
+and any $w+1$ points contain a comparable pair. Every pair at list
+distance less than $w$ belongs to $\cT_\sigma$, giving equality.
+\end{proof}
+
+\section{Consecutive pairs in width two}\label{neighbors}
+
+We return to the uniform law. Write $n=|P|$ and order the points by
+increasing mean rank $h_x=\EE f(x)$, breaking ties arbitrarily. This
+gives a linear extension $\sigma$. We call two consecutive entries in
+a specified list \emph{neighbors}. Put
+\[
+  N(P,\sigma)=\max_{1\le i<n}\bal(\sigma_i,\sigma_{i+1}),\qquad
+  M(P,\sigma)=\max_{(a,b)\in\cT_\sigma}\bal(a,b).
+\]
+In width two the two maxima are equal. Indeed, a pair in $\cT_\sigma$
+and any point between its endpoints would form a three-element
+antichain. Comparable neighbors have balance zero.
+
+Correia~\cite{correia} proved the $1/3$ bound for neighbors in width two.
+For arbitrary pairs in this width Sah~\cite{sah} obtained a uniform
+improvement outside $\blk$, and Ye~\cite{ye} determined the optimal
+constant. We show that the same constant works for neighbors. If an
+incomparable pair is outside $\cT_\sigma$, Lemma~\ref{inside} gives
+a pair in a shorter interval whose reversal is strictly more probable.
+
+\begin{thm}\label{sharp}
+Let $P$ have width at most two. If $P\in\blk$, then $N(P,\sigma)$
+is zero for a chain and $1/3$ otherwise. If $P\notin\blk$, then
+\[
+ N(P,\sigma)>\Lam =
+ \frac{10999528681-3105\sqrt{433}}{31531330288}
+ =0.348842372639\ldots .
+\]
+No larger constant is possible. Moreover, if $P$ is a nonchain and
+$N(P,\sigma)\le 1/\ex$, then $N(P,\sigma)=\delta(P)$ and every pair
+attaining $\delta(P)$ consists of neighbors. In fact it suffices that
+$N(P,\sigma)<((n-1)/n)^{n-1}$.
+\end{thm}
+
+\begin{prop}\label{clip}
+Let $P$ be nonempty and let $\sigma$ be in order of mean rank. Put
+$c_1=1$ and $c_n=((n-1)/n)^{n-1}$ for $n\ge2$. Then
+\[
+ \min\{M(P,\sigma),c_n\}=\min\{\delta(P),c_n\}.
+\]
+If $P$ is a nonchain and $M(P,\sigma)<c_n$, every maximizer of
+$\bal$ lies in $\cT_\sigma$. In both statements $n$ may be replaced
+by the size of the largest summand in any ordinal sum decomposition.
+\end{prop}
+\begin{proof}
+The case $n=1$ is immediate. A pair whose minority probability is less than $c_n$ has distinct
+means in its majority direction. To see the exponent $n-1$, project
+the order polytope~\cite{polytope} orthogonally to $\sum z_i=0$. Its
+image consists of order-preserving $z$ with $\max z_i-\min z_i\le1$.
+Indeed a common translation brings all coordinates into $[0,1]$.
+For each extension $f$, the successive differences in its order are
+nonnegative and have sum at most one. These $n-1$ differences determine
+$z$ uniquely. The resulting simplices have disjoint interiors and equal
+volumes by coordinate permutation. In each simplex every successive
+difference has mean $1/n$, by symmetry of the barycentric coordinates.
+Thus under uniform volume the event $z_y<z_x$ has probability $p(y,x)$
+and the mean of $z_y-z_x$ is $(h_y-h_x)/n$.
+
+By Grünbaum's inequality~\cite{grunbaum}, each closed halfspace through
+the centroid has at least $c_n>1/\ex$ of the volume. If $h_y\le h_x$,
+the halfspace $z_y-z_x\le(h_y-h_x)/n$ lies in $z_y\le z_x$, whence
+$p(y,x)\ge c_n$. This proves the assertion.
+
+When $M(P,\sigma)<c_n$, it follows that every comparison in
+$\cT_\sigma$ has its less probable order opposite to $\sigma$.
+Lemma~\ref{inside} gives the same conclusion for all incomparable pairs
+and strictly improves each one outside $\cT_\sigma$. The balance of
+a comparable pair is zero. If $M(P,\sigma)\ge c_n$, the displayed
+identity follows from $M(P,\sigma)\le\delta(P)$. For an ordinal sum
+the uniform law restricts to the uniform law on each summand. Ranks
+there change only by a fixed offset. The assertion follows by taking
+maxima over the summands, since $c_n$ decreases with $n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{sharp}]
+Since $M(P,\sigma)=N(P,\sigma)$ in width at most two,
+Proposition~\ref{clip} gives the assertion about all maximizers.
+
+In an ordinal sum the restrictions of the uniform extension to
+the summands are uniform. The computation for $F$ therefore proves
+the first assertion. Outside $\blk$ we use Ye's sharp gap
+theorem~\cite{ye}, which gives $\delta(P)>\Lam$. Since $\Lam<1/\ex$,
+Proposition~\ref{clip} gives $N(P,\sigma)>\Lam$. Ye also gives a
+sequence for which $\delta(P)$ tends to $\Lam$ from above. The
+inequality $N(P,\sigma)\le\delta(P)$ proves sharpness.
+\end{proof}
+
+\subsection{A direct estimate for two chains}\label{lean}
+The following proof works also if the list has small errors in its
+ordering. We give it because it is the one used in the formal proof.
+For $x\ne y$ we shall prove
+\[
+   p(y,x)\le 7/20\qquad\Longrightarrow\qquad h_y-h_x\ge1/100.
+\]
+For comparable points this is immediate. Set $D=f(y)-f(x)$ and
+$d=\EE D$. In this and the following sections the letters $D$ and
+$t$ denote local variables.
+Write $P$ as the union of disjoint chains $A,B$. Take an incomparable
+pair $x=A_i$, $y=B_j$, with indices starting at one. Put $k=i+j-1$ and
+\[
+ X=k+1-f(x),\qquad Y=f(y)-k .
+\]
+Then $X+Y=D+1$, and the events $X\le0$, $Y\le0$ and $D<0$ coincide.
+Indeed, exactly one of $x,y$ occurs among the first $k$ points.
+The events $X=1$ and $Y=1$ can occur together only when $x,y$ occupy
+positions $k,k+1$. Swapping them injects this intersection into $D<0$
+for an incomparable pair. Their union is disjoint from $D<0$, so
+\begin{equation}\label{mass}
+ \PP(X=1)+\PP(Y=1)\le1 .
+\end{equation}
+
+\begin{lemma}\label{cdf}
+For $Z=X$ or $Y$, $C_j=\PP(Z\le j)$ satisfies
+$C_{j-1}C_{j+1}\le C_j^2$ for all integers $j$.
+\end{lemma}
+\begin{proof}
+The rank distribution of each point is log-concave by
+Stanley~\cite{stanley}. We give the direct argument for the cumulative
+counts used in the formalization.
+
+Encode an extension by the number of $B$-points before each $A$-point.
+These numbers are nondecreasing. Their allowed intervals are prescribed
+by comparabilities with $B$. Conversely any such profile determines
+one extension, by inserting each $A$-point in the indicated slot of $B$,
+keeping their order. The same description works after interchanging
+the chains, adding a fixed integer to each coordinate, or negating the
+profile and reversing the order of its coordinates. In particular $Z$
+is one coordinate of such a profile.
+
+Take two profiles $f,g$ with that coordinate at most $j-1$ in $f$ and
+equal to $j+1$ in $g$. Superimpose $f$ and $g-1$. At coordinate $i$
+let $l_i,u_i$ be the smaller and larger of their two entries. Join
+$i<i'$ if $u_i>l_{i'}$. Along every edge, the same profile is strictly
+higher at both ends by monotonicity. On the connected component
+containing the specified coordinate, exchange $f$ and $g-1$,
+then add one back to the second profile everywhere. The new entries
+on this component are $g_i-1,f_i+1$, both between the original
+$f_i$ and $g_i$. Monotonicity holds across the boundary because there
+is no joining edge. The intervals $[l_i,u_i]$ in the shifted picture
+are unchanged, so the component and the original profiles can be
+recovered. The specified coordinates now equal $j$ and at most $j$,
+respectively. This proves
+$C_{j-1}(C_{j+1}-C_j)\le(C_j-C_{j-1})C_j$.
+\end{proof}
+
+Suppose $0<p=C_0\le7/20$. Put $m=\PP(Z=1)$ and $t=p/m$.
+Here $m>0$ by Lemma~\ref{cdf}, since otherwise the positive cumulative
+counts could never increase from $p$ to one. The ratios in
+Lemma~\ref{cdf} give $C_i\le p(1+1/t)^i$ for all integers $i$, using
+the ratio at zero in both directions. Summing below any positive
+integer $j$ yields
+\[
+ \EE Z\ge j-\sum_{i<j}C_i\ge j-pt(1+1/t)^j .
+\]
+We record the numerical details. For $t\le7/13$ take $j=1$,
+giving $\EE Z\ge23/50$. On $[7/13,7/10]$ take $j=2$ for the
+same bound. If $m\le1/2$ and $t\le7/10$, then $j=2$ instead gives
+$\EE Z\ge2-m(1+t)^2\ge11/20$.
+For $t\ge7/10$ the bound $11/20$ always holds. Use $j=2,3,4$ on
+the intervals with successive endpoints $7/10,29/20,5/2,4$,
+checking both ends by concavity. Thereafter use $j=\lfloor t\rfloor+1$.
+For $j\ge5$,
+\[
+ (1+1/j)^j\le 2+\frac{j-1}{2j}+
+ \frac{(j-1)(j-2)}{4j^2}.
+\]
+This follows from the binomial expansion, since the ratio of
+successive terms after the cubic term is at most $1/4$. The resulting
+bound $j-(7/20)j(1+1/j)^j\ge11/20$ follows by substitution.
+By~\eqref{mass} one of $X,Y$ has the stronger bound, so
+$d\ge23/50+11/20-1=1/100$.
+
+\begin{prop}\label{transfer}
+Suppose $P$ has width at most two and let $\tau$ be any listing of
+its points such that $h_{\tau_i}<h_{\tau_{i+1}}+1/100$ at every step.
+Then, for $0\le d_0\le7/20$,
+\[
+                 N(P,\tau)>d_0\quad\Longleftrightarrow\quad
+                 \delta(P)>d_0 .
+\]
+If $P$ is a nonchain and $N(P,\tau)\le7/20$, every maximizing pair
+is consecutive in $\tau$.
+\end{prop}
+\begin{proof}
+Suppose $N(P,\tau)\le d_0$. For any two consecutive entries $x,y$
+in that order, $p(x,y)\le d_0$ would imply $h_x\ge h_y+1/100$ by the
+estimate just proved, or $h_x\ge h_y+1$ for a comparable pair.
+Consequently $p(y,x)\le d_0$ and $h_x<h_y$. Thus $\tau$ is itself
+in order of mean rank. Lemma~\ref{inside} gives the bound $d_0$ for
+every pair and a strict improvement for every nonconsecutive
+incomparable pair. The other implication follows from $N\le\delta$.
+Taking $d_0=7/20$ gives the last assertion.
+\end{proof}
+
+Since $\Lam<7/20$, Proposition~\ref{transfer} and Ye's theorem also
+give the sharp constant for these lists. This includes sorting estimates
+with error strictly less than $1/200$ at each point. To obtain larger
+allowable errors we now determine how small the difference of two
+means can be.
+
+\section{Separation of the mean ranks}\label{diff}
+
+We impose no restriction on the width. The order $F$ shows that
+$p(y,x)=1/3$ is consistent with $h_y-h_x=2/3$. We shall see that this
+is the smallest possible difference, and that the extremal examples
+change as the bound on $p(y,x)$ increases. Put
+
+\[
+ G(q)=\inf\{h_y-h_x:\ P\text{ finite},\ x\ne y,\ p(y,x)\le q\}.
+\]
+The following functions specify both parts of the answer.
+Let $a,b,s$ be the positive solutions, respectively, of
+\begin{equation}\label{knots}
+ q(1+2/a)=1,\qquad
+ q(1+2/b+2/b^2)=1,\qquad
+ q(1+3/s+2/s^2)=1.
+\end{equation}
+All three depend on $q$. Put
+\[
+ F_3(t)=t(1+1/t)^3,\quad
+ A(q)=2-\frac{(1+q)^2}{2(1-q)},\quad B(q)=3-q F_3(b).
+\]
+Let $\switch=0.3611030805\ldots$ be the real root of
+$q^3-q^2+3q-1=0$. Let $\tight=0.3648628465\ldots$ be the unique
+solution in $[1/3,0.36487]$ of
+\begin{equation}\label{switchend}
+ \frac3{bs}+\frac{b+s}{b^2s^2}=1 .
+\end{equation}
+
+\begin{thm}\label{sep}
+For $1/3\le q\le\tight$ the exact infimum over finite posets is
+\[
+ G(q)=
+ \begin{cases}
+  A(q),&1/3\le q\le\switch,\\
+  B(q),&\switch\le q\le\tight.
+ \end{cases}
+\]
+For $1/3<q\le\tight$ every pair satisfying $p(y,x)\le q$ has
+$h_y-h_x>G(q)$. The infimum is unchanged if one restricts to width
+two and to neighbors in order of mean rank.
+\end{thm}
+
+In particular $G(1/3)=2/3$. For $q=167/500$, the threshold in
+Wu and Peng~\cite[Theorem~1]{wu}, one obtains
+\[
+ \frac{G(q)}2=\frac{221111}{666000}=0.3319984984\ldots .
+\]
+Section~\ref{errors} explains the relevance of the factor $1/2$.
+Here $q$ is a bound on the probability of one specified order of the
+pair. The endpoint $\tight$ gives no lower bound for $\delta(P)$.
+
+\subsection{Rank differences}
+Suppose that $x,y$ are incomparable and write
+\[
+ D=f(y)-f(x),\quad d=\EE D,\quad p=\PP(D<0),\quad
+ g_i=\PP(D=i),\quad u=g_1=g_{-1}.
+\]
+The two adjacency counts agree by a swap. They are positive, since
+incomparable points can occur consecutively in either order. For example,
+place the union of their strict predecessor sets first, then the two
+points, then the remaining points.
+
+We use the Kahn--Saks inequalities~\cite{kahn}, in the form collected
+by Brightwell, Felsner and Trotter~\cite[Lemma~2.1]{bft}. The sequences
+$(g_i)_{i\ge1}$ and $(g_{-i})_{i\ge1}$ are log-concave with no internal
+zeros. We also use
+\begin{equation}\label{move}
+ g_2+g_{-2}\le 2u,\qquad
+ g_k\le g_{k-1}+g_{k+1}\quad(k\ge2).
+\end{equation}
+We recall the counting arguments for~\eqref{move}, including the second
+inequality at $k=2$. See also Felsner and Trotter~\cite{ft} and Wu and
+Peng~\cite[\S3]{wu}.
+
+For the first inequality contract consecutive $x,y$ into a single
+letter. Each contracted word admits both orientations. Count the moves
+which swap one endpoint with its outside neighbor, increasing the
+absolute distance to two. At either side there is at most one move
+across the two orientations, except when the neighbor is incomparable
+with both endpoints. In this case there are two. The occurrences of
+such a neighbor on the left and on the right are equinumerous, by
+sliding the contracted letter past it. Every word at absolute distance
+two is reached at least once. Indeed its middle letter must be free to
+cross at least one endpoint, by transitivity. It is reached twice
+exactly when it can cross both. Each free left occurrence gives one
+such word in each orientation, accounting for all the extra moves.
+This proves the first inequality.
+
+For the second inequality fix the letters outside $x,\ldots,y$ in a
+word with $D=k$. The $k-1$ letters between them have a uniform relative
+order among their linear extensions. Those above $x$ form an upset $U$
+in the middle order. Those below $y$ form a downset $V$ disjoint from
+$U$. The probability of membership in $U$ is nondecreasing with the
+position. In fact, an adjacent pair in $U,U^c$ can always be exchanged,
+giving an injection into the pairs in $U^c,U$. Therefore
+\[
+ \PP(\text{first in }U)+\PP(\text{last in }V)\le1 .
+\]
+On average at least one inward swap is possible. Count their inverses
+from words at distance $k-1$. Each word contributes at most one, plus
+one if both outward swaps are possible. In the latter case perform both
+swaps. This injects these words into those at distance $k+1$, since the
+two inward swaps recover the original. This proves~\eqref{move}.
+
+Put $t=p/u\ge1$ and $r=1+1/t$. Log-concavity implies that the
+ratios $g_{-i}/\PP(D\le-i)$ are nondecreasing on the support. Indeed,
+the reciprocal is a sum of products of consecutive mass ratios, each
+nonincreasing as the starting index increases. Hence
+\[
+ \PP(D\le-i)\le p(1-1/t)^{i-1},\quad
+ \EE\posi{-D}\le pt,\quad g_{-2}\ge u(1-1/t).
+\]
+The expectation bound is strict when $t>1$, since $P$ is finite.
+By~\eqref{move}, $g_2\le ur$. Positive log-concavity now gives
+\[
+ g_i\le ur^{i-1}\quad(i\ge1),\qquad
+ \PP(D\le j)\le pr^j\quad(j\ge0).
+\]
+Consequently, for every integer $k\ge2$,
+\begin{equation}\label{cost}
+ \EE\posi{k-D}=\EE\posi{-D}+\sum_{j=0}^{k-1}\PP(D\le j)\le pt r^k .
+\end{equation}
+These geometric bounds underlie the packed sequences of
+\cite[\S2]{bft}. For related mean-rank estimates see
+\cite[\S6]{bai}, \cite[Appendix B]{prefix} and \cite[\S3]{wu}.
+
+\begin{lemma}\label{ineq}
+If $p\le q$, then for each $k\ge2$ the following are lower bounds for $d$:
+\begin{align*}
+ D_k(t)&=k-qt r^k,\\
+ H_k(t)&=D_k(t)+\tfrac12\bigl(1-qr^{k-2}(1+2/t)\bigr).
+\end{align*}
+They are strict if $t>1$ or $p<q$.
+\end{lemma}
+\begin{proof}
+Write $d=k-\EE\posi{k-D}+\EE\posi{D-k}$. Dropping the last term
+gives $D_k$ by~\eqref{cost}. For $H_k$, use
+\[
+ 1=\PP(D\le k-1)+g_k+\PP(D>k)
+ \le pr^{k-1}+ur^{k-2}+2\EE\posi{D-k}.
+\]
+Here $g_k\le g_{k-1}+g_{k+1}$ and
+$g_{k+1}\le\EE\posi{D-k}$. Substitution gives the stated bound.
+\end{proof}
+
+\section{Minimizing the lower bound}\label{minim}
+
+We prove the lower bound in Theorem~\ref{sep}. Comparable points in the
+specified direction have $d\ge1$, so assume incomparability. The functions
+$D_k$ and $H_k$ are concave in $t>0$. This follows on expanding the
+powers, since apart from the affine terms we subtract nonnegative
+multiples of negative powers of $t$.
+
+\subsection{The first three intervals}
+For $1/3\le q\le0.36487$ the numbers in~\eqref{knots} satisfy
+\[
+ 1\le a<1.16,\qquad 1.61<b<1.8,\qquad 2\le s<2.24 .
+\]
+They increase with $q$. On the intervals $[1,a]$, $[a,b]$ and $[b,s]$
+use $D_2,H_2,D_3$, respectively. The values at the joins are
+\[
+ D_2(a)=H_2(a)=A(q),\qquad H_2(b)=D_3(b)=B(q).
+\]
+Since $D_2$ is decreasing on $[1,a]$, it remains to compare $D_3(s)$
+with $B(q)$. The identity
+\[
+ F_3(s)-F_3(b)=(s-b)\left(1-\frac3{bs}-\frac{b+s}{b^2s^2}\right)
+\]
+does this. The expression in parentheses is strictly increasing in $q$.
+It is negative at $0.36486$ and positive at $0.36487$, by substitution
+of $b=2/(\sqrt{2/q-1}-1)$ and $s=4/(\sqrt{1+8/q}-3)$.
+Thus~\eqref{switchend} has the asserted unique root and
+$D_3(s)\ge B(q)$ for $q\le\tight$.
+
+To compare the two remaining values, write
+\[
+ H_2(t)=\tfrac52(1-q)-q(t+2/t),\qquad
+ A(q)-B(q)=q(b-a)\bigl(1-2/(ab)\bigr).
+\]
+The product $ab$ equals $2$ precisely when $b=(1-q)/q$.
+Substitution into~\eqref{knots} gives the cubic defining $\switch$.
+Its derivative is positive. We have therefore obtained
+$d\ge\min\{A(q),B(q)\}$ on $[1,s]$, with the change at $\switch$.
+
+\subsection{The other intervals}
+Set $Q=36487/100000$. We check the remaining bounds at $Q$, using
+$B(Q)<527/1000$. This suffices for comparison with $B(q)$ throughout
+$[1/3,Q]$. Indeed $F_3$ is decreasing on $[1.61,1.8]$ and
+$F_3(1.61)<7$, so
+\[
+ B'(q)=-F_3(b)-q F_3'(b)b'(q)>-7 .
+\]
+For each fixed $t$ the slope in $q$ of $D_k$ or $H_k$ with $k\ge4$
+is less than $-7$, since
+$t(1+1/t)^k\ge 4(4/3)^3$. The slope of $H_3$ is also less than $-7$,
+since $F_3(t)\ge27/4$ and the added coefficient exceeds $1/2$.
+
+The following entries are lower bounds at $Q$, multiplied by $1000$
+and rounded down. Each follows by direct rational substitution. For
+$H_3$ the left endpoint is $s$ at the actual $q$, where
+$H_3(s)=D_3(s)\ge B(q)$ by the preceding calculation.
+\begin{center}
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+Bound & Left & Right & Value at left & Value at right\\
+\midrule
+$H_3$ & $s$ & 2.72 & & 528\\
+$D_4$ & 2.72 & 3.28 & 527 & 530\\
+$H_4$ & 3.28 & 3.70 & 530 & 531\\
+$D_5$ & 3.70 & 4.28 & 535 & 537\\
+$H_5$ & 4.28 & 4.70 & 535 & 537\\
+$D_6$ & 4.70 & 5.30 & 543 & 544\\
+$H_6$ & 5.30 & 5.65 & 543 & 545\\
+$D_7$ & 5.65 & 6.65 & 549 & 530\\
+$D_8$ & 6.65 & 7.65 & 558 & 541\\
+$D_9$ & 7.65 & 8.65 & 566 & 551\\
+$D_{10}$ & 8.65 & 10 & 575 & 536\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For $t\ge10$ take $k=\lfloor t\rfloor+1$. The function
+$t(1+1/t)^k$ is increasing on $[k-1,k]$. Hence $D_k(t)\ge D_k(k)$.
+For $k\ge11$, using $\log(1+z)\le z-z^2/2+z^3/3$ at $z=1/k$, we have
+\[
+ (1+1/k)^k\le \frac{\ex}{1+c/k},\qquad c=\tfrac12-\tfrac1{33}.
+\]
+It follows that, at $Q$,
+\[
+ D_k(k)\ge k(1-Q\ex)+\frac{Q\ex c}{1+c/k}>0.533 .
+\]
+For the last inequality use $k\ge11$ and $\ex<2.719$ in
+$k-Q\ex k/(1+c/k)$. This completes the lower bound by concavity.
+If $q>1/3$, then $a>1$ and $D_2(1)>D_2(a)$. For $t>1$ strictness
+follows from Lemma~\ref{ineq}.
+
+\section{Two families of examples}\label{examples}
+
+The orders differ by just one relation. Let $m,n$ be positive integers
+and start with two chains
+\[
+ a_1<\cdots<a_m<x<z,\qquad
+ b_1<\cdots<b_n<y .
+\]
+Add $b_n<x$ and take the transitive closure. In the second family
+replace this extra relation by $b_{n-1}<x$ and $b_n<z$, omitting the
+first of these when $n=1$. Equivalently, the second order is obtained
+from the first by deleting the comparison $b_n<x$ alone.
+
+Write
+\[
+ T=\binom{m+n}{m},\quad
+ T_j=\binom{m+n-j}{n}\ (0\le j\le m),\quad
+ t_n=1+\frac{m}{n+1},\qquad v_n=1+\frac{m}{n+2}.
+\]
+In either order, if $y$ comes before $x$ and $j$ of the $a_i$ come
+after $y$, then $D=-(j+1)$. There are $T_j$ such extensions. Summing
+by the hockey-stick identity once and twice gives
+\[
+ \sum_{j=0}^m T_j=Tt_n,\qquad
+ \sum_{j=0}^m(j+1)T_j=Tt_nv_n .
+\]
+For the first family there are $T$ extensions of each positive
+distance $1$ and $2$. Thus
+\begin{equation}\label{firstfamily}
+ p=\frac{t_n}{t_n+2},\qquad
+ d=\frac{3-t_nv_n}{t_n+2}.
+\end{equation}
+For fixed $q>1/3$ choose $m=\lfloor (a-1)n\rfloor$ with $a$ as
+in~\eqref{knots} and let $n$ increase. Then $p\le q$ and
+$d\longrightarrow (3-a^2)/(a+2)=A(q)$. At $q=1/3$ use $F$.
+
+In the second family the additional extensions have $x$ before $b_n$.
+They end in $x b_n y z$ or $x b_n z y$, with
+$\binom{m+n-1}{m}=T\rho_n$ choices for each, where $\rho_n=n/(m+n)$.
+Their positive distances are $2$ and $3$. Hence
+\begin{equation}\label{secondfamily}
+ p=\frac{t_n}{t_n+2+2\rho_n},\qquad
+ d=\frac{3+5\rho_n-t_nv_n}{t_n+2+2\rho_n}.
+\end{equation}
+Take $m=\lfloor (b-1)n\rfloor$. Since $t_n\le b$ and $\rho_n\ge1/b$,
+we have $p\le q$ and
+\[
+ d\longrightarrow
+ \frac{3+5/b-b^2}{b+2+2/b}
+ =3-qb(1+1/b)^3=B(q).
+\]
+
+In the first family all points other than $x,y,z$ precede $x$.
+In the second the only exception is $b_n$. It follows $x$ in
+$2T\rho_n$ extensions, always immediately, and precedes it in more
+extensions. Thus $h_{b_n}<h_x$. In both families $z$ precedes $y$
+in fewer than half the extensions and then immediately precedes it,
+so $h_z>h_y$. The lower bound gives $h_x<h_y$. In particular $x,y$
+are neighbors. This proves Theorem~\ref{sep}.
+
+\section{Errors in the mean ranks}\label{errors}
+
+\begin{prop}\label{noisy}
+Let $1/3\le q\le\tight$. Sort estimates $\widehat h_x$ satisfying
+$|\widehat h_x-h_x|<G(q)/2$, breaking ties arbitrarily. For the resulting
+list $\tau$,
+\[
+ M(P,\tau)\le q\quad\Longleftrightarrow\quad\delta(P)\le q.
+\]
+If $P$ is a nonchain and $M(P,\tau)\le q$, then every maximizing pair
+lies in $\cT_\tau$. For $q>1/3$ the error bound may be inclusive.
+\end{prop}
+\begin{proof}
+Comparable points have mean difference at least one, so $\tau$ is a
+linear extension. By Theorem~\ref{sep}, every comparison of balance at
+most $q$ is still oriented in the majority direction. Apply
+Lemma~\ref{inside} as in Proposition~\ref{clip}.
+\end{proof}
+
+In particular the sharp conclusion off $\blk$ in Theorem~\ref{sharp}
+holds for errors up to $G(\Lam)/2=0.30148413\ldots$ in each mean.
+The number $G(q)/2$ is optimal for preserving the directions of
+\emph{all} comparisons of balance at most $q$. For any larger error
+allowance the examples of Section~\ref{examples} permit reversing the
+two estimates. This does not imply optimality for detecting the existence
+of a balanced pair.
+
+Wu and Peng~\cite[Theorem~1]{wu} give $N(P,\sigma)>167/500$
+outside $\blk$ in arbitrary width, for every ordering $\sigma$ by
+the true means. To apply their theorem, suppose that along a
+list $\tau$ no step goes down by $G(q)$ or more in true mean.
+If $N(P,\tau)\le q$, then every step is strictly increasing in true
+mean by Theorem~\ref{sep}. Thus any lower bound $N(P,\sigma)>q$
+valid for all exact mean lists on a class of posets holds also for
+these approximate lists. In particular, applying this implication to
+the $167/500$ result stated by Wu and Peng~\cite{wu} gives the tolerance
+$221111/666000$ in place of $0.3315$, with equality allowed by the
+strict part of Theorem~\ref{sep}. This is the only application of their neighbor theorem here.
+
+\section{Scope of the formal proofs}\label{scope}
+
+The insertion proof in Lean starts with the majority order, so its
+local counting statements do not depend on estimates for the means.
+It proves the three-start calculation, the insertion counts,
+the rank drop and Theorem~\ref{antichain}. For Theorem~\ref{main} on
+general posets the formal proof is a reduction. Its inputs are the
+early estimates and opening condition, log-concavity of rank counts,
+and the integer tests in Section~\ref{scores}. The rank estimates are
+specified in Section~\ref{early}. We need the structural input only when there are
+distinct minima $x,y$ with $p(y,x)\le1/3$ and $y$ belongs to a
+three-element antichain. In this case the first two majority labels
+must be the only minima and at most one point may have the first
+as its sole strict predecessor. The integer tests are checked separately on
+the rows exported from Lean.
+
+The formal proof of Theorem~\ref{minimal} includes necessity and the
+examples attaining the bound. For Theorem~\ref{sharp} it proves the
+optimal constant using Ye's formalization~\cite{ye} and
+Proposition~\ref{transfer}. The assertion on all maximizing pairs is
+formalized for $N\le7/20$. The larger finite-size threshold is proved
+in Proposition~\ref{clip} by the projection argument.
+
+For Theorem~\ref{sep} the scalar minimization through $\switch$ is
+formalized assuming the inequalities of Lemma~\ref{ineq}. The
+probabilistic derivation, the second branch and the limiting examples
+are given in the text.
+
+\appendix
+\section{The case of several children at equality}\label{endpoint}
+
+We finish the proof of Proposition~\ref{opening}. A child will mean a point
+with mask $1$. Write $d$ for the number of children and $b_0$ for the
+number of points with mask $2$ or $3$. Suppose $d\ge2$.
+We use the reductions and finite insertion inequalities of
+\cite[\S\S2--13]{prefix}, with the changes below. All section and
+equation numbers preceded by H refer to the version of~\HH{} with
+Appendices A and B.
+
+In H the strict inequality $\delta(P)<1/3$ forces $d\ge2$ since
+otherwise the probabilities of the three starts in Section~\ref{runs}
+would sum to less than one. Here $d\ge2$ is the case under consideration.
+In what follows an inversion has probability at most $1/3$ and the
+opposite order has probability at least $2/3$. These bounds suffice
+whenever the contradiction is a strictly positive sum of scores whose
+expectations are nonpositive. We give the details needed to retain the
+bounds supplying those scores.
+
+\subsection{The fourth and fifth labels}
+Use the opening lemma of H~\S2 with its multiplicity hypothesis.
+Write $q=\PP(2\pre1)\le1/3$. Until $1$ appears, its chance of being
+next is at least $1-q$ by Lemma~\ref{deletion}, so $h_1\le1.5$.
+For $d_4=3,7$ we have $2h_2\le h_4$. For $d_4=5,7$ we have
+$2h_3-h_1\le h_4$ and
+\[
+  1.0735h_2\le0.9265h_3+0.0735h_1-0.387
+\]
+by H, Proposition A.7.1. Thus the bound $h_2\le2.9$ used in these
+cases holds with the weak hypotheses.
+
+For clarity, let $m\ge9$ be a late child, $u=m-1$ and $z=m+1$.
+In H~\S\S2.2--2.3 the lower bound on $h_m-h_u$ uses
+$\PP(m\pre u)\le1/3$ and $\PP(u\pre1)\le q^2$. The latter event
+requires two choices avoiding $1$. The upper bound from the other
+side uses $\PP(m\pre z)\ge2/3$ and $\PP(1\pre z)\ge1-q^2$.
+In particular the packing of the positive distances uses mass at least
+$2/3-\PP(u\pre1)$, and the negative first moment is bounded using
+$\PP(m\pre u)^2\le1/9$. The comparison with a constant part followed
+by a geometric tail in H~\S2.2 is monotone up to and including $1/3$.
+
+There is one more endpoint in H~\S2.4. Put $\mu=e(P)/e(P-m)$ and
+$\alpha=r_{P-m}(1)$. The insertion inequality there gives
+\[
+ \frac1{1-q}\ge\frac1\alpha-\frac1{\alpha(1-q)\mu},
+ \qquad \alpha\ge1-q-1/\mu\ge2/3-1/\mu .
+\]
+This weak lower bound is exactly what is substituted in the tests.
+The bound $1/\mu\le1/(h_m-h_1)<1/3$ follows from the second moment
+estimate of H~\S2.1 and $m\ge9$. Once $m\le18$ is obtained by the
+rational comparisons, the probability of starting with $1,m$ is at least
+\[
+ \frac1\mu\left(\frac23-\frac1\mu\right)
+ \ \ge\ \frac{2/3}{18+1.967}
+       \left(\frac23-\frac{2/3}{18+1.967}\right)>0.021.
+\]
+Thus the strict margin in H~(4) comes from the constants. The same
+bounds with $h_2\le3.4$ apply to the late third child in H~\S\S4, 10.1.
+For $d_5=2,3$ this follows from $2h_2\le h_5$, and for $d_5=5,7$
+from $2h_3-h_1\le h_5$ and the displayed gap at $2,3$.
+
+The tests of H~\S\S2.4--2.7 now use the same closed ranges for every
+parameter. The $530$ comparisons for H~(5) have slack exceeding $0.00042$.
+The $2\,515$ insertion rows exclude fourth masks $2,3,5,7$
+and, when $d_4=1$, fifth masks $1,9,11,13,15$. We are left with
+\begin{equation}\label{fourth}
+ (d_1,d_2,d_3,d_4)=(0,0,1,1),\qquad d_5\in\{2,3,5,7\}.
+\end{equation}
+
+\subsection{Bounds when neither mask 2 nor mask 3 occurs}\label{no23}
+Assume $b_0=0$. Every point other than $1,2$ is a child or lies above
+a child. In particular only $2$ can precede $1$, so $h_1\le4/3$.
+We first give the version of H~(7) needed at equality.
+
+Let $y$ have greatest predecessor $z$, let $x<y$ be incomparable with
+$y$ and above $z$, and let $v>y$ be above $z$. Put
+\[
+ H=h_x-h_z,\quad W=h_y-h_z,\quad C=h_v-h_z,\quad
+ \mu=e(P)/e(P-y).
+\]
+Here $H$ and $C$ are local to this estimate. In the exponential
+representation of H~\S5.2 on $P-y$, write $D'$ for the time from $z$
+to $x$ and $A$ for the time from $z$ to the first successor of $y$.
+The ceiling is used if necessary. Write $\EE_0,\PP_0$ for this law and
+put $\alpha=\PP_0(D'<A)>0$, $p=\PP(y\pre x)$.
+The residual time inequalities of H~\S5.2 give
+\[
+ H\le p(\mu+\EE_0 D'),\qquad
+ \alpha\EE_0 D'\le p\mu .
+\]
+Here is the conditioning argument. Use the exponential coordinates
+described in Appendix~\ref{gapapp}, with $z$ fixed at zero. Given $A,D'>s$,
+translate by $-s$. The coordinate of $z$ is now $-s$ and the coordinates
+of $x$ and all successors of $y$ are positive. Increasing the fixed
+coordinate of $z$ to zero can only increase the means of increasing
+functions of the other coordinates. Indeed, allow the two values $-s,0$
+for this coordinate with counting measure and apply FKG~\cite{fkg}, as
+in H~\S2.1. At zero the added positivity restrictions hold automatically.
+Thus the conditional mean of $A+D'-2s$ is at most $\mu+\EE_0 D'$.
+Integrate in $s$, using
+\[
+ \int_0^{\min(A,D')}(A+D'-2s)\,ds=AD',\quad
+ \EE_0\min(A,D')=p\mu,\quad \EE_0(AD')=\mu H .
+\]
+This proves the first inequality. Under the same conditioning, the
+decreasing event $A\le s+\varepsilon$ can only reduce the mean of $D'-s$.
+Integrate $(D'-s)\ind_{\{D'>s,\ s<A\le s+\varepsilon\}}$ over $s\ge0$,
+divide by $\varepsilon$ and let $\varepsilon$ decrease to zero.
+The integral after division is bounded by $D'$, and its limit is
+$(D'-A)_+$. The corresponding integral of the indicator alone tends
+to $\ind_{\{D'>A\}}$ almost surely. We get
+$\EE_0(D'-A)_+\le(1-\alpha)\EE_0 D'$, proving the second inequality.
+
+The mass at distance one in either direction is $\alpha/\mu$.
+Each positive distance $f(y)-f(x)$ has mass at most this, by moving $y$
+to just after $x$. Filling the shortest distances first bounds the positive
+contribution from below. On the other side the conditional probability of
+stopping at the next distance is nondecreasing by the Kahn--Saks
+inequality~\cite[Theorem 2.5]{kahn}, as for the tails in
+Section~\ref{scores}. Thus
+\[
+ W-H\ge\frac{1-p}{2}
+       +\left(\frac{(1-p)^2}{2}-p^2\right)\frac\mu\alpha
+       \ge\frac13+\frac\mu{9\alpha},\qquad
+ H\le\frac\mu3+\frac\mu{9\alpha}\le\frac{4\mu}{9\alpha}.
+\]
+In particular
+\begin{equation}\label{twoH}
+ 5H+4/3\le4W,\qquad 2H\le W-1/3+\mu/3 .
+\end{equation}
+The first inequality needs no $v$.
+
+For the other side put $p'=\PP(v\pre y)\le1/3$. The moment bounds of
+H~\S5.2 yield $C\ge(1-p')\mu$ and, with $\lambda=1.6$,
+\begin{equation}\label{rightH}
+ W\le\frac{1+p'}2 C+
+ \frac{p'}{\log\lambda}\bigl(C-(1-p'\lambda)\mu\bigr).
+\end{equation}
+Indeed, for the time $B'$ from $z$ to $v$ put $R=(A-B')_+$.
+Then $\EE_0R=p'\mu$. For $p'>0$ write $r=1/\PP_0(R>0)$.
+The tangent bound for the log-concave survival function of $A-B'$
+and the second moment bound conditional on $R>0$ in H~\S5.2
+use Pr\'ekopa's theorem~\cite{prekopa}. They give
+\[
+ C\ge\mu(1-p'\lambda+p'r\log\lambda),\qquad
+ 2\mu W\le(1+p')C\mu+2r(p'\mu)^2 .
+\]
+Eliminating $r$ proves~\eqref{rightH}. If $p'=0$, then $A\le B'$
+almost surely, giving $2W\le C$ directly.
+
+The right side of~\eqref{rightH} is nondecreasing as $p'$ is raised to
+$1/3$, since $C\ge(1-p')\mu$. With $\mu\le3C/2$ and~\eqref{twoH}
+we obtain
+\[
+ H\le\left(\frac7{12}+\frac{0.05}{\log1.6}\right)C-\frac16
+   <0.690C-\frac16 .
+\]
+The last strict sign follows from $\log1.6>0.4700$, for instance by
+the first four terms of the series for $2\operatorname{arctanh}(3/13)$.
+
+Take $z=1$, $y=m$ a child with $m\ge4$, $x=m-1$ and $v=m+1$.
+Using the looser displacement bound $1.794$ of H~\S5 gives
+\[
+ m-2.794\le h_{m-1}
+ \le0.690(m+2.794)+0.310(4/3)-1/6<0.691m+2.180 .
+\]
+It follows that $m\le16$, $\mu\le1.5(16+1.794)=26.691$ and,
+on subtracting $0.666(m-1-i)$, that $h_i\le3.250+0.667i$ for $i<m$.
+The exceptional score for the word $(0,0,1,1,7,7,11,23,23)$ uses
+$5h_8-4h_9-h_5+4/3\le0$ by~\eqref{twoH}, with $z=5$.
+
+For a child $m$ beyond a prefix of at least three labels, let
+$\xi=r_{P-[2]}(m)$ and $N=1+H_{P-[2]}(\{i:2<_{P}i\})$.
+By counting slots for $2$ after prepending $1$, H~(6) gives
+\[
+ N\le2h_2-1,\qquad N/\mu\ge\xi(3-\xi),\qquad
+ \PP(\text{start }1,m)=1/\mu-\xi/N.
+\]
+Here the first point after deleting $[2]$ is a child. If it is $m$,
+the other children have combined probability at least $1-\xi$ at the
+next step. This proves the middle bound by counting slots which keep
+$1,m$ adjacent. For $\xi\le0.4$ the start probability is at least
+$(8/13)/26.691>0.023$. Otherwise $N/\mu\ge2\xi$ gives a lower bound
+$0.4/(2h_2-1)>0.023$, since $h_2\le3.794$.
+
+\subsection{Two children in this case}\label{case3}
+We still assume $b_0=0$ and now $d=2$. We derive the two prefix
+comparisons and the two bounds on first probabilities used in H~\S5.3.
+All run lengths in this subsection refer to a uniform extension of
+$S=P\setminus[4]$. Let $U,V,L$ count entries before the first successor
+of $4,3,2$, respectively, with means $u,v,\ell$. Every point of $S$ lies
+above $3$ or $4$, so $UV=0$. Let
+$\alpha=\PP_S(U>0)$ and $\beta=\PP_S(V>0)$.
+
+Until the $U$ run ends, all original minima which would stop it remain.
+Its continuation probability is at most $\alpha$ by
+Lemma~\ref{deletion}, and likewise for $V$. Thus
+\[
+  \alpha\ge\frac{u}{1+u},\qquad \beta\ge\frac{v}{1+v},\qquad uv<1.
+\]
+For the last inequality, if $uv>0$ both geometric bounds are strict by
+finiteness, and $\alpha+\beta\le1$. If $uv=0$ there is nothing to prove.
+
+For a fixed list let $F_0$ count its extensions to $P$, $G$ those with
+$3\pre2$, and $K$ those with $4\pre3$. Put $A=\min(U,L)$ and $B=\min(V,L)$.
+Begin with $3$ and insert $4$ after $j$ entries of $S$ for $0\le j\le U$,
+or begin with $4$ and insert $3$ for $0\le j\le V$. Prepend $1$.
+With $T=L+2+\ind_{\{j\le L\}}$ there are $T+1$ slots for $2$, of
+which $T-1$ in the first case and $(T-j-2)_+$ in the second count for
+$G$. Only the second case counts for $K$. Summing gives
+\begin{align*}
+ F_0&=8+3(U+V)+2L+(U+V)L+A+B,\\
+ G&=3+U+2L+UL+A+BL-B(B-1)/2,\\
+ K&=4+3V+L+VL+B .
+\end{align*}
+Both $3K-F_0$ and $3G-F_0$ have nonpositive expectation. Now
+\[
+ 3K-F_0+\tfrac12(3G-F_0)=
+ \tfrac92+\tfrac92V+3L-3U+
+ \tfrac32\bigl(VL+B+BL-B(B-1)/2\bigr).
+\]
+The bracket is nonnegative, so $u\ge3/2+3v/2+\ell$. Also
+\[
+ 3G-F_0=1-3V+4L+2UL+2A+J,\quad
+ J=-VL+3BL-\tfrac32B(B-1)-B.
+\]
+If $V<L$ then $J\ge0$. If $V\ge L$ then
+$J=L(L+1)/2-L(V-L)$. On $V>L$ expose the first $L+1$ entries.
+By Lemma~\ref{deletion} the expected remaining length of the $V$ run is
+at most $v$. Since $L(L+1)/2\ge L$, this gives $\EE_S J\ge-\ell v$.
+It follows that
+\[
+ (3+\ell)v\ge1+4\ell,\qquad v\ge1/3,\qquad u\ge2.
+\]
+Hence $v<1/2$ by $uv<1$, and the first inequality gives $\ell<1/7$.
+
+We can now show $\EE_S J\ge0$. The original minima counted by $\alpha$
+which are above $2$ have combined first probability at least
+$\alpha-\ell\ge2/3-\ell$. Each stops the $V$ run. On $V\ge L$ fix the
+first $L$ entries, which avoid successors of both $2$ and $3$.
+If there is another entry, condition on its being above $2$, as required
+by the definition of $L$. All the indicated minima remain. Their combined
+probability cannot decrease under the deletion or under this conditioning.
+If the next entry continues the $V$ run, its expected remaining length
+after that entry is at most $v$. Accordingly the conditional mean of
+$V-L$ is at most
+\[
+ (1-2/3+1/7)(1+1/2)<1 .
+\]
+When the list ends at $L$ the difference is zero. This proves the
+claim about $J$. We obtain
+\[
+ 3v\ge1+4\ell,\qquad u\ge2+3\ell,\qquad \ell<1/12,
+\]
+where the last assertion follows by multiplying the two lower bounds
+and using $uv<1$.
+
+For an ideal of mask $j$ write $W_j$ for the probability of any one
+specified linear extension of that ideal as an initial list. Inserting a
+single point gives
+\[
+ (W_7,W_{11},W_{13})=W_{15}(1+u,1+v,1+\ell).
+\]
+In particular $3W_{13}\le W_7$ and $4W_{13}\le3W_{11}$, as in H~(8).
+The minima of $S$ which are not above $3$ have masks $9$ and $11$.
+Their combined mass is $\beta\ge(1+4\ell)/(4+4\ell)\ge1/4$.
+Those of mask $9$ have mass at most $\ell$, since they are not above
+$2$. Hence the mass of mask $11$ alone is at least
+\[
+ (1+4\ell)/(4+4\ell)-\ell\ge35/156>0.223.
+\]
+After a prefix avoiding the group in question all its minima remain
+available. This is precisely the first probability bound used in H~(10).
+Together with Section~\ref{no23} these inequalities give all the extra
+terms in the scores of H~\S\S5.4--5.6. In particular those scores are
+valid even when one or both inversion inequalities are equalities.
+
+\subsection{The initial means for two children}\label{box}
+In this subsection assume $d=2$, allowing any $b_0$. Write
+$r=\PP(f(1)=1)$, and let $u,v,w$ be the first probabilities of $2,3,4$
+after deleting $1$. Write $v',w'$ for those of $3,4$ after deleting
+$1,2$ and put $e=1-v'-w'$. Let $s$ be the first probability of $4$
+after deleting $1,3$, and $t$ that of $3$ after deleting $1,4$.
+These variables are local to the present calculation.
+By deletion and interchange of two adjacent incomparable points,
+\[
+ \begin{gathered}
+ u+v+w=1,\qquad r\ge2/3,\qquad 1-r\le u\le(1-r)/r,\\
+ v'\ge v,\qquad w'\ge w,\qquad s\ge w,\qquad t\ge v,\qquad vs=wt .
+ \end{gathered}
+\]
+After $14$ the probability of $2$ is $uw'/w$, so the mass of mask $9$
+at this stage is $k_4=1-uw'/w-t\ge0$. After $13$ the corresponding
+mass of mask $5$ is $k_3=1-uv'/v-s$.
+
+Here are the weak forms of H~(12) and (13),
+\begin{align}
+ rw+(1-r+ru+2rue)w'&\le1/3,\label{fourbefore}\\
+ rv[1+s(1+k_4)]&\le1/3.\label{threebefore}
+\end{align}
+For~\eqref{fourbefore}, count $4$ before $3$ on $14$, $124$, on
+lists starting with $2$ in which $4$ immediately follows $1$, and on
+$12i4$ or $21i4$ with $d_i=2,3$. These classes are disjoint. In the
+last three classes use the lower bound $w'$ just before $4$ is chosen.
+For~\eqref{threebefore} count $3$ before $2$ on $13$, $143$ and $14i3$
+with $d_i=9$, using the lower bound $t$ after $14i$.
+
+As $w'\ge w$, we have $(1+ru)w\le1/3$ and hence $w<1/3$.
+If $r\ge3/4$, then $u\le1/3$ and
+\[
+ rv(1+w)=r(1-u-w)(1+w)>
+ \tfrac34(1-\tfrac13-\tfrac13)(1+\tfrac13)=\tfrac13,
+\]
+contrary to~\eqref{threebefore}. Thus the closed box of H~\S7 is valid,
+\[
+ 2/3\le r\le3/4,\qquad 1/4\le u\le1/2,\qquad 0\le w\le1/3.
+\]
+The further lower bound on the left of~\eqref{threebefore} is
+$rv[1+w(1+u+w)-uw']$. Indeed, substitute $vs=wt$ and minimize
+$t(2-uw'/w-t)$ on $[v,1-uw'/w]$ at $v$.
+
+For completeness, after $2$ the chance of $1$ is $ru/(1-r)$.
+Other available points remain after $21$, so $e\ge1-ru/(1-r)$.
+If $g$ bounds the first mass of mask $7$ from below after deleting $[3]$,
+then $e+w'+k_3+g\le1$ by deletion. This gives
+$v'\ge v(1+g-s)/(1-w)$. For $d_i=7$ the first probability of $i$ after
+deleting $[3]$ is at least $(2(i+1.794)-5)^{-1}$. In fact its mean
+first successor rank there is at most $2h_i-M_i-1$ by conditioning on
+the first entry and deleting the rest of $[3]$. Now use~\eqref{slots},
+\eqref{jensen} and $M_i\ge3$. At $i=5,6$ this supplies $0.116,0.094$.
+
+Once a minimum is available its expected remaining rank is at most the
+reciprocal of its current first probability. Conditioning on the first
+entry for $1$ and on the first two for $2$ therefore gives
+\[
+ h_1\le1+\frac{(1-r)^2}{ru},\qquad
+ h_2\le1+r\left(1+\frac{v^2/v'+w^2/w'}u\right).
+\]
+The rational interval calculation \texttt{bounds.py} of~\cite{repo}
+uses the weak inequalities above. It rejects a box on a comparison only
+when the lower bound exceeds the permitted upper bound. Its strict upper
+bounds on the two means are as follows, with
+$M_{12}=\EE\max(f(1),f(2))=h_1+h_2-1$.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Additional condition & $g$ & $h_2$ & $M_{12}$ & Boxes\\
+\midrule
+None & 0 & 2.95 & 3.36 & 345\\
+$d_5=7$ & 0.116 & 2.80 & 3.20 & 1951\\
+$d_5=d_6=7$ & 0.210 & 2.75 & 3.15 & 1657\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Exhaustion of the cases}\label{endcases}
+We specify how the preceding estimates enter the remaining calculations
+of~\HH. The insertion tests there fix the exterior order and sort the
+named points by the last slots in which they can be placed. The number
+of slots between consecutive deadlines may be any nonnegative integer.
+For instance, assigning a fixed string of $r$ points to $z$ slots in
+weakly increasing order gives $\binom{z+r-1}{r}$ possibilities for
+$z>0$. For $z=0$ only the empty string is possible. Summing the score
+over these placements gives the polynomials of H~\S\S2.7 and 6.
+The tests in~\cite{repo} certify strict positivity of the conditional
+sum over the permitted orders and slot counts. All inequalities on the
+other side of this comparison can therefore be weak.
+
+For the later labels H~\S8 uses $p(y,x)\le1/3$ for an earlier
+incomparable $x$ and later $y$, explicitly including equality.
+The rank estimates for a delayed mask in H~\S\S8--13 use this bound,
+the displacement and gaps of H~\S3, and the caps in
+Section~\ref{box}. In the third row of H~\S10.3, the bound for a
+point of mask $7$ follows from
+\[
+  \EE\min(f(2),f(3))\ge2-\PP(f(2)=1)\ge5/3,\qquad
+  \EE\max(f(2),f(3))\le h_2+h_3-5/3 .
+\]
+Indeed $1<_{P}3$. Only the upper bound in this display enters the
+rank comparison. The prefix probabilities used for marks are lower
+bounds. A lower bound $\eta$ on $\PP(E)$ gives the score
+$\eta-\ind_E$ even when $\PP(E)=\eta$.
+
+We now follow the alternatives in~\eqref{fourth}.
+\begin{enumerate}
+\setlength{\itemsep}{3pt}
+\item If $b_0=0$, H~\S5 uses the estimates just proved in
+Sections~\ref{no23} and~\ref{case3}. The first enumeration gives respectively
+$2,7,11,9,0$ surviving prefixes at lengths $5$ through $9$, after setting
+aside $(0,0,1,1,7,7,23)$ with $d=2$. The continuation from this word
+gives $9,21,3,0$ survivors at lengths $8$ through $11$. This covers
+every possible number of children.
+\item For $d_5=2,3,5$, the enumeration of H~\S10 leaves respectively
+$19,62,57$ words of length eight. Each has two children so far. The
+late-child bounds of H~\S10.1 exclude a third in all $138$ cases.
+H~\S\S10.2--10.3 settle masks $2,3$ with the exception of
+\[
+   (0,0,1,1,3,7,15,31,j),\qquad j\in\{39,47,55,63\}.
+\]
+These four words are treated in H~\S12. Mask $5$ is treated in H~\S11.
+\item For $d_5=7$, H~\S4 excludes a third child. We have $d=2$ and
+$b_0>0$ by the first case. Until a mask $2$ or $3$ has occurred, its
+later occurrence is therefore guaranteed. This is the existence
+hypothesis in H~\S13. The enumeration there sends $35$ words of length
+nine to H~\S9 and eight to H~\S12, accounting for the twelve words
+there with the four above. The other branches close in H~\S13.
+\end{enumerate}
+The $18\,453$ rows in the main calculation of~\cite{repo} are distributed
+as follows. They are separate from the rows in Section~\ref{scores}.
+\begin{center}
+\begin{tabular}{@{}llr@{\qquad}llr@{}}
+\toprule
+Directory & H, sections & Rows & Directory & H, sections & Rows\\
+\midrule
+\texttt{opening} & 2, 10 & 7193 & \texttt{third} & 4 & 972\\
+\texttt{bzero} & 5 & 1326 & \texttt{five} & 11 & 1319\\
+\texttt{twelve} & 12 & 148 & \texttt{early} & 9 & 275\\
+\texttt{insert} & 13 & 3579 & \texttt{seven} & 13 & 3641\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus every branch under $d\ge2$ leads to a positive conditional sum
+for a score with nonpositive mean. This contradiction proves
+Proposition~\ref{opening}.\hfill$\square$
+
+\section{The gap before a delayed point}\label{gapapp}
+
+We give a proof of~\eqref{del}, the inequality of H~\S8.1. In the case
+where $x$ occurs before the last predecessor of $y$, we integrate over
+the possible insertion times of $y$. This avoids conditioning on an exact
+value of the last predecessor time.
+
+Put $p=\PP(y\pre x)$, $a_0=\PP(f(y)=f(x)+1)$ and $m=1-p-B$.
+Incomparability permits $x,y$ to be adjacent in either order, so $a_0>0$.
+Let $Q=P-y$ and $\mu=e(P)/e(Q)$. Give the points times $Z_i$ between
+zero and a variable ceiling $s$ in accordance with their order, with
+density proportional to $e^{-s}$. Each linear extension has integral
+one, since changing to the successive spacings, including the two end
+spacings, gives independent mean-one exponentials. In particular the
+expected time difference on any event defined by the order equals the
+corresponding expected rank difference on that event.
+
+Translate the times by $-Z_x$, retaining both the floor and the ceiling.
+In $Q$ denote the latest predecessor time for $y$ by $U$ and its first
+successor time by $L$, using the ceiling if needed. Put $V=L-U$.
+Integrating the coordinate of $y$ over $(U,L)$ gives $\EE_Q V=\mu$.
+For any function of the other times, expectation in $P$ is expectation
+in $Q$ weighted by $V/\mu$. Write $C_0=\{U<0<L\}$. Inserting $y$ just
+after $x$ gives $\PP_Q(C_0)=a_0\mu$, and integration on $(0,L)$ gives
+\[
+ c:=\EE_Q[L\mid C_0]=m/a_0.
+\]
+The translated density is proportional to the exponential of the floor
+minus the ceiling. The constraints are order inequalities. Thus the
+FKG inequality~\cite{fkg} applies also after fixing coordinate bounds,
+as in H~\S2.1. Indeed, the feasible region is closed under coordinatewise
+minimum and maximum, and the density is log-modular there. One can
+first restrict to a bounded grid and then pass to the integral.
+
+\subsection{The positive distances}
+For each integer $j\ge1$ we have
+$\PP_P(C_0,\ f(y)-f(x)=j)\le a_0$. Indeed, all predecessors of $y$
+occur before $x$, so moving $y$ immediately after $x$ is legal and,
+for fixed $j$, injective. The mass $m$ therefore
+contributes at least $m^2/(2a_0)+m/2$ to $h_y-h_x$. One way to see the
+bound is to spread each atom uniformly over its centred unit interval
+and fill from $1/2$ at density $a_0$.
+
+For $s>0$ impose $U\le s<L$ in $Q$. This amounts to coordinate bounds
+on all predecessors and successors. Both $L$ and $\ind_{\{U>0\}}$ are
+increasing. If $0<U\le s<L$ has positive probability, the mean of $L$
+there is at least its mean on $U<0,\ L>s$. The latter mean is at least
+$c$, since $L>s$ truncates $L$ from below on $C_0$. Thus in all cases
+\[
+ \EE_Q[(L-c)\ind_{\{0<U\le s<L\}}]\ge0 .
+\]
+Integrate in $s$ to get
+$\EE_Q[(L-c)V\ind_{\{U>0\}}]\ge0$. On $U>0$ the mean time of
+$y$ relative to $x$, given all other coordinates, is $(L+U)/2$. The contribution from this
+event to $h_y-h_x$ is consequently at least $(c+1)B/2$, since
+$\EE_P[U\ind_{\{U>0\}}]\ge B$ by the integer rank difference.
+
+The negative distances have total mass $p$ and first mass $a_0$ by
+interchange. Their absolute first moment is at most $p^2/a_0$ by
+Kahn--Saks log-concavity~\cite[Theorem 2.5]{kahn}. Indeed the conditional
+hazard starts at $a_0/p$ and never decreases. Adding the contributions,
+\begin{equation}\label{gappr}
+ h_y-h_x\ge\frac{(1-p)m/2-p^2}{a_0}+\frac{1-p}{2}
+ \ge \frac{1/9-B/3}{a_0}+\frac13 .
+\end{equation}
+
+\subsection{Eliminating the adjacency probability}
+Let $R=\min\{(-U)_+,V\}$, the length available for $y$ before $x$.
+Then $\EE_Q R=p\mu$. On $C_0$, $-U$ is decreasing and $L$ is
+increasing. Hence by FKG,
+\[
+ \frac1\mu\EE_Q[(-U)L\ind_{C_0}]
+ \le m\,\EE_Q[-U\mid C_0]\le mp/a_0,
+\]
+where the last step uses $R=-U$ on $C_0$. This bounds the contribution
+to $h_x-M_y$ when the last predecessor is before $x$ and $x$ is before
+$y$.
+
+On $y\pre x$ split the distance from the last predecessor to $x$ at $y$.
+The part from $y$ to $x$ contributes at most $p^2/a_0$ as above. The
+first part contributes $\EE_Q R^2/(2\mu)$ by integration. Conditional on
+$U<0$, the survival function $S(t)$ of $R$ is log-concave by
+Pr\'ekopa's theorem~\cite{prekopa}, since $U<-t$ and $L-U>t$ are
+systems of linear inequalities in the times and $t$. As $S(0)=1$,
+$S(r+t)\le S(r)S(t)$ for $r,t\ge0$. Integrating over the quadrant gives
+\[
+ \frac{\EE_Q R^2}{2\mu}\le
+ \frac{p^2\mu}{\PP_Q(U<0)}\le \frac{p^2}{a_0}.
+\]
+On $U>0$ the contribution to $h_x-M_y$ is at most $-B$. It follows that
+\[
+ h_x-M_y+B\le \frac{mp+2p^2}{a_0}
+       \le\frac{4/9-B/3}{a_0}.
+\]
+Combine this with~\eqref{gappr}, using $B\le1/3$, to obtain
+\eqref{del}.\hfill$\square$
+
+\par\bigskip
+\noindent\textbf{Use of AI tools.} The research, the programs and a draft of this paper were developed
+with the assistance of AI models. The main AI contributions to the proof came from
+GPT-6.3 Astra. The author is responsible for the content.
+
+\clearpage
+\begingroup\small
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{4pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}
+\bibitem{aguilera}
+A. Aguilera, \emph{A gap above one third in the balance constants of finite posets},
+\href{https://arxiv.org/abs/2612.27594}{\mbox{arXiv:2612.27594}} (2026).
+\bibitem{aigner}
+M. Aigner, \href{https://doi.org/10.1007/BF00333131}{\emph{A note on merging}},
+Order \textbf{2} (1985), 257--264.
+\bibitem{bai}
+M. Bai and S. H. Chan, \emph{A finite roadmap to the $1/3$--$2/3$ conjecture},
+\href{https://hexagonmath.org/2612.01981v2}{\mbox{Hexagon 2612.01981v2}} (2026).
+\bibitem{bft}
+G. R. Brightwell, S. Felsner and W. T. Trotter,
+\href{https://trotter.math.gatech.edu/papers/97.pdf}{\emph{Balancing pairs and the cross product conjecture}},
+Order \textbf{12} (1995), 327--349.
+\bibitem{correia}
+T. Correia, \emph{A strict $311/1000$ balance bound for neighbors in expected rank order},
+\href{https://doi.org/10.5281/zenodo.25421444}{Zenodo 25421444}, version 2.0 (2026).
+\bibitem{ft}
+S. Felsner and W. T. Trotter, \emph{Balancing pairs in partially ordered sets},
+in \emph{Combinatorics, Paul Erd\H os is Eighty}, vol.~1 (1993), 145--157.
+\bibitem{fkg}
+C. M. Fortuin, P. W. Kasteleyn and J. Ginibre,
+\emph{Correlation inequalities on some partially ordered sets},
+Comm. Math. Phys. \textbf{22} (1971), 89--103.
+\bibitem{grunbaum}
+B. Grünbaum,
+\href{https://msp.org/pjm/1960/10-4/pjm-v10-n4-p18-s.pdf}{\emph{Partitions of mass-distributions and of convex bodies by hyperplanes}},
+Pacific J. Math. \textbf{10} (1960), 1257--1261.
+\bibitem{prefix}
+\emph{The $1/3$--$2/3$ conjecture by early prefixes and conditional insertion},
+\href{https://hexagonmath.org/2612.02085v2}{\mbox{Hexagon 2612.02085v2}}
+(14 December 2026). Contributed by S. Heilman. Strategy suggested by
+S. H. Chan. \href{https://www.stevenheilman.org/~heilman/papers/one_third_two_third.pdf}{Text with Appendices A and B}.
+\bibitem{repo}
+S. Heilman, \emph{Finite checks for the balance conjecture and its stability extension},
+\href{https://github.com/sheilman77/one_third_two_thirds/tree/1293408be93a48a2bbf2244220941763e57795d4}{software and certificates, revision \texttt{1293408}} (2026).
+\bibitem{first}
+A. Henriksson, \emph{Equality in the one-third balance bound for finite posets},
+\href{https://zenodo.org/records/25293208}{\mbox{Zenodo 25293208}}
+(16 December 2026).
+\bibitem{previous}
+A. Henriksson, \emph{Ordinal sums and the equality case of the $1/3$--$2/3$ conjecture},
+\href{https://zenodo.org/records/25505788}{\mbox{Zenodo 25505788}}
+(21 December 2026).
+\bibitem{kahn}
+J. Kahn and M. Saks, \href{https://doi.org/10.1007/BF00565647}{\emph{Balancing poset extensions}},
+Order \textbf{1} (1984), 113--126.
+\bibitem{kislitsyn}
+S. S. Kislitsyn, \href{https://doi.org/10.1007/BF01111312}{\emph{A finite partially ordered set and its corresponding set of permutations}},
+Math. Notes \textbf{4} (1968), 798--801.
+\bibitem{prekopa}
+A. Pr\'ekopa, \emph{On logarithmic concave measures and functions},
+Acta Sci. Math. (Szeged) \textbf{34} (1973), 335--343.
+\bibitem{sah}
+A. Sah, \href{https://arxiv.org/abs/1811.01500}{\emph{Improving the $1/3$--$2/3$ conjecture for width two posets}},
+Combinatorica \textbf{41} (2021), 99--126.
+\bibitem{stanley}
+R. P. Stanley,
+\href{https://math.mit.edu/~rstan/pubs/pubfiles/48.pdf}{\emph{Two combinatorial applications of the Aleksandrov--Fenchel inequalities}},
+J. Combin. Theory Ser. A \textbf{31} (1981), 56--65.
+\bibitem{polytope}
+R. P. Stanley,
+\href{https://www-math.mit.edu/~rstan/pubs/pubfiles/66.pdf}{\emph{Two poset polytopes}},
+Discrete Comput. Geom. \textbf{1} (1986), 9--23.
+\bibitem{wu}
+P. Wu and Q. Peng,
+\href{https://github.com/zxcipo753/poset-expected-rank-neighbor-balance}{\emph{A balanced comparison between consecutive elements in expected-rank order}},
+version 1.1.0 (2026).
+\bibitem{ye}
+Z. Ye, \emph{The sharp balance gap for width-two posets},
+\href{https://doi.org/10.5281/zenodo.25435625}{Zenodo 25435625}, version 1.0.0 (2026).
+\href{https://github.com/yeezy888/width-two-balance}{Lean proof}.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,201 @@
+name = "OrdinalSums"
+version = "1.0.0"
+defaultTargets = ["Challenge", "Solution", "FullReduction"]
+moreLeanArgs = ["-s", "131072"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "FullReduction"
+
+[[lean_lib]]
+name = "Independent"
+roots = [
+  "Independent.Bounds",
+  "Independent.Charges",
+  "Independent.Children",
+  "Independent.Coefficients",
+  "Independent.Deletion",
+  "Independent.Front",
+  "Independent.Inputs",
+  "Independent.Interleave",
+  "Independent.Majority",
+  "Independent.Narrow",
+  "Independent.Padding",
+  "Independent.Rank",
+  "Independent.Reduction",
+  "Independent.Start",
+  "Independent.Translation",
+  "Independent.UpperRank",
+  "Independent.Words",
+]
+
+[[lean_lib]]
+name = "Insertion"
+roots = [
+  "AignerWeights",
+  "ApplyAignerChecks",
+  "ApplyCap",
+  "ApplyCompare",
+  "ApplyContest",
+  "ApplyData",
+  "ApplyDeletion",
+  "ApplyDeriv",
+  "ApplyEarly",
+  "ApplyEight",
+  "ApplyExpected",
+  "ApplyExterior",
+  "ApplyFactor",
+  "ApplyFirstBound",
+  "ApplyFirstPair",
+  "ApplyFive",
+  "ApplyGap",
+  "ApplyGlobal",
+  "ApplyHazard",
+  "ApplyIndicators",
+  "ApplyInduct",
+  "ApplyInsertion",
+  "ApplyLast",
+  "ApplyLate",
+  "ApplyMasks",
+  "ApplyMean",
+  "ApplyMisses",
+  "ApplyPackets",
+  "ApplyPath",
+  "ApplyPred",
+  "ApplyRankDrop",
+  "ApplyRows",
+  "ApplyRunBounds",
+  "ApplyRunLaw",
+  "ApplyScoreTerms",
+  "ApplySelect",
+  "ApplySingleton",
+  "ApplyStrict",
+  "ApplySurvival",
+  "ApplyTailProof",
+  "ApplyTotal",
+  "ApplyTransition",
+  "ApplyTriggers",
+  "ApplyUpper",
+  "ApplyWait",
+  "ApplyWords",
+]
+
+[[lean_lib]]
+name = "PreprintProofs"
+roots = [
+  "PreprintProofs.Aigner.Blocks",
+  "PreprintProofs.Aigner.BoundTest",
+  "PreprintProofs.Aigner.Caps",
+  "PreprintProofs.Aigner.Common",
+  "PreprintProofs.Aigner.Delayed",
+  "PreprintProofs.Aigner.Extensions",
+  "PreprintProofs.Aigner.Extract",
+  "PreprintProofs.Aigner.Induced",
+  "PreprintProofs.Aigner.Insert",
+  "PreprintProofs.Aigner.Law",
+  "PreprintProofs.Aigner.Moments",
+  "PreprintProofs.Aigner.Observations",
+  "PreprintProofs.Aigner.Opening",
+  "PreprintProofs.Aigner.Prefix",
+  "PreprintProofs.Aigner.Pruning",
+  "PreprintProofs.Aigner.RunSum",
+  "PreprintProofs.Aigner.Slots",
+  "PreprintProofs.Aigner.Stopping",
+  "PreprintProofs.Aigner.Support",
+  "PreprintProofs.Aigner.Survival",
+  "PreprintProofs.Aigner.SurvivalEnd",
+  "PreprintProofs.Aigner.SurvivalSound",
+  "PreprintProofs.Aigner.TailBudget",
+  "PreprintProofs.Aigner.TailRatio",
+  "PreprintProofs.Aigner.ThreeStarts",
+  "PreprintProofs.Aigner.Tree",
+  "PreprintProofs.Aigner.Trials",
+  "PreprintProofs.Aigner.Width",
+  "PreprintProofs.Aigner.Zero",
+  "PreprintProofs.PaperLib.LinearExtension",
+]
+
+[[lean_lib]]
+name = "Balance"
+roots = [
+  "Balance.Band",
+  "Balance.BandLevel",
+  "Balance.BandSize",
+  "Balance.Checker",
+  "Balance.Components",
+  "Balance.Concavity",
+  "Balance.Constant",
+  "Balance.Corners",
+  "Balance.Corridor",
+  "Balance.Counts",
+  "Balance.Crossing",
+  "Balance.Cumulative",
+  "Balance.Cut",
+  "Balance.Duality",
+  "Balance.Enclosing",
+  "Balance.Endpoint",
+  "Balance.Exchange",
+  "Balance.Extensions",
+  "Balance.Family",
+  "Balance.FirstPair",
+  "Balance.Force",
+  "Balance.Fractional",
+  "Balance.Ideals",
+  "Balance.Index",
+  "Balance.Limited",
+  "Balance.Logic",
+  "Balance.Loop",
+  "Balance.Lower",
+  "Balance.Median",
+  "Balance.Mix",
+  "Balance.Neighbour",
+  "Balance.Ordinal",
+  "Balance.PosetLower",
+  "Balance.PosetUpper",
+  "Balance.Ranks",
+  "Balance.RectTests",
+  "Balance.Rescale",
+  "Balance.Root",
+  "Balance.Rows",
+  "Balance.SmallBlocks",
+  "Balance.Split",
+  "Balance.Steps",
+  "Balance.Tally",
+  "Balance.Theorem",
+  "Balance.Transition",
+  "Balance.Triple",
+  "Balance.Upper",
+  "Balance.Width",
+  "Balance.Window",
+  "Balance.Words"
+]
+
+[[lean_lib]]
+name = "Neighbor"
+roots = [
+  "Neighbor.Coordinates",
+  "Neighbor.Distances",
+  "Neighbor.Envelope",
+  "Neighbor.Interior",
+  "Neighbor.Mean",
+  "Neighbor.Moves",
+  "Neighbor.Scalar",
+  "Neighbor.Sharp",
+  "Neighbor.Size",
+  "Neighbor.Switch",
+  "Neighbor.Tails",
+  "Neighbor.Tests"
+]
+
+[[lean_lib]]
+name = "NeighborBalance"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

@@ -1,0 +1,223 @@
+version: "v0.4"
+project:
+  name: "Ordinal sums and the equality case of the 1/3–2/3 conjecture"
+  authors: ["Adam Henriksson"]
+  responsible_maintainers: ["Adam Henriksson"]
+  license: CC-BY-4.0
+  description: >-
+    In a uniformly random linear extension of a finite poset, the balance of a
+    pair is the probability of its less likely ordering. A direct insertion
+    argument classifies finite nonchains whose maximum balance is at most one
+    third, assuming that in each final ordinal summand every member of a
+    three-element antichain has at least two strict predecessors there. The
+    equality cases are exactly ordinal sums of singletons and copies of a
+    two-point chain with an isolated point. Each has width two. The unrestricted
+    classification has a separate conditional reduction in Lean. Outside the
+    exceptional sums, the optimal strict lower bound on the best consecutive
+    balance in width at most two is (10999528681 - 3105 sqrt(433))/31531330288.
+    This holds both in order of mean rank and when each adjacent drop in
+    mean rank is less than 1/100. For arbitrary width and a fixed strict
+    majority order, the formalization characterizes the minimal set of
+    comparisons needed to decide a balance threshold in (0,1/2) for every
+    full-support law and gives a sharp bound on its size.
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["06A07"]
+
+sources:
+  - title: "Ordinal sums and the equality case of the 1/3–2/3 conjecture"
+    authors: ["Adam Henriksson"]
+    type: paper
+    id: "https://zenodo.org/records/25510771"
+    location: "v3, 22 December 2026, Ordinal-Sums.pdf, Sections 2–3, 7–8 and 13"
+    relationship: formalizes
+    note: "Primary source. The direct insertion proof of Theorem 2, Theorem 3 and the sharp bound in Theorem 4. See Section 13 for the scope of the Lean proofs."
+  - title: "Equality in the one-third balance bound for finite posets"
+    authors: ["Adam Henriksson"]
+    id: "https://zenodo.org/records/25293208"
+    type: paper
+    relationship: adapts
+    note: "v1, 16 December 2026. Source of the initial runs and one-child integer multipliers."
+  - title: "Ordinal sums and the equality case of the 1/3–2/3 conjecture"
+    authors: ["Adam Henriksson"]
+    id: "https://zenodo.org/records/25505788"
+    type: paper
+    relationship: background
+    note: "v2, 21 December 2026. Historical reference for the earlier deduction from the gap theorem."
+  - title: "A note on merging"
+    authors: ["M. Aigner"]
+    id: "https://doi.org/10.1007/BF00333131"
+    type: paper
+    relationship: independently-proves
+    note: "The width-two case follows from the more general condition on final summands."
+  - title: "A finite roadmap to the 1/3–2/3 conjecture"
+    authors: ["M. Bai", "S. H. Chan"]
+    id: "https://hexagonmath.org/2612.01981v2"
+    type: paper
+    location: "Section 1.6"
+    relationship: background
+  - title: "The 1/3–2/3 conjecture by early prefixes and conditional insertion"
+    contributors:
+      - name: "Steven Heilman"
+        role: "Contributor of the early-prefix manuscript and finite checks"
+      - name: "Swee Hong Chan"
+        role: "Suggested the strategy"
+    type: paper
+    id: "https://hexagonmath.org/2612.02085v2"
+    relationship: background
+    note: "Early estimates for the written argument. Appendix A of the present paper addresses the weak endpoint."
+  - title: "Finite checks for the balance conjecture and its stability extension"
+    authors: ["Steven Heilman"]
+    id: "https://github.com/sheilman77/one_third_two_thirds/tree/1293408be93a48a2bbf2244220941763e57795d4"
+    type: other
+    relationship: background
+    note: "External main calculation cited for the several-child case in Appendix A."
+  - title: "Two combinatorial applications of the Aleksandrov–Fenchel inequalities"
+    authors: ["R. P. Stanley"]
+    id: "https://math.mit.edu/~rstan/pubs/pubfiles/48.pdf"
+    type: paper
+    relationship: background
+    note: "Log-concavity of rank counts is an explicit premise in the separate general reduction."
+  - title: "A gap above one third in the balance constants of finite posets"
+    authors: ["Andres Aguilera"]
+    id: "https://arxiv.org/abs/2612.27594"
+    type: paper
+    relationship: background
+    note: "Historical reference for the proof used in v2. The insertion argument in v3 is independent of this theorem."
+  - title: "Improving the 1/3–2/3 conjecture for width two posets"
+    authors: ["A. Sah"]
+    id: "https://arxiv.org/abs/1811.01500"
+    type: paper
+    relationship: background
+  - title: "The sharp balance gap for width-two posets"
+    authors: ["Zi Ye"]
+    id: "https://doi.org/10.5281/zenodo.25435625"
+    type: paper
+    relationship: adapts
+    note: "The sharp constant and limiting examples for all pairs are transferred to consecutive pairs."
+  - title: "A strict 311/1000 balance bound for neighbors in expected rank order"
+    authors: ["T. Correia"]
+    id: "https://doi.org/10.5281/zenodo.25421444"
+    type: paper
+    relationship: background
+    note: "Earlier bound for consecutive comparisons, including the width-two one-third bound."
+  - title: "A balanced comparison between consecutive elements in expected-rank order"
+    authors: ["P. Wu", "Q. Peng"]
+    id: "https://github.com/zxcipo753/poset-expected-rank-neighbor-balance"
+    type: paper
+    relationship: background
+    note: "The general-width neighbor result is used only in the application in Section 12."
+
+related_formalizations:
+  - id: "https://zenodo.org/records/25505788"
+    relationship: supersedes
+    note: "v2 used a different proof. Version 3 develops the original insertion argument and adds the results on required comparisons and consecutive pairs."
+  - id: "https://doi.org/10.5281/zenodo.25307968"
+    relationship: other
+    note: "Used in v2 only. Version 3 contains no code from Aguilera’s formalization and has no dependency on it."
+  - id: "https://github.com/yeezy888/width-two-balance/tree/8f84d6bd1d0b8eebba8ca98316ee72be08e8c36d/lean/Balance"
+    relationship: builds-on
+    note: "Port of Ye's MIT-licensed width-two formalization. Balance/ supplies the sharp bound for arbitrary pairs and the extremal examples."
+  - id: "https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/PaperLib/Order/Extension/LinearExtension.lean"
+    relationship: builds-on
+    note: "PaperLib's Apache-2.0 module on finite linear extensions is included unchanged under PreprintProofs/PaperLib/."
+  - id: "https://doi.org/10.5281/zenodo.25421444"
+    relationship: independent
+    note: "Correia's work on neighbors is cited for context. No source files are used."
+  - id: "https://github.com/zxcipo753/poset-expected-rank-neighbor-balance"
+    relationship: independent
+    note: "Wu and Peng's result enters the final written application only."
+
+status:
+  scope: >-
+    Twenty proved declarations in Solution.lean. Thirteen concern insertion,
+    rank estimates and classification, four concern consecutive pairs in
+    width at most two and three concern the exact family of required
+    comparisons and its extremal size. No compared result uses the three
+    inputs to FullReduction.lean. Novelty has not been established.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: Insertion.classification
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: Insertion.width_conclusion
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: Insertion.insertion_count
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: Consecutive.sharp
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: Consecutive.transfer
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: Consecutive.minimal
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: Consecutive.size_bound
+      file: Solution.lean
+      comparator_config: comparator.json
+    - declaration: Consecutive.attains
+      file: Solution.lean
+      comparator_config: comparator.json
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.3 Astra"]
+      tool_setup: "Mathematical arguments, programs and manuscript draft."
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Lean 4, Mathlib, Lake, Comparator, Python, C++ and LaTeX for formalization, integration and checks."
+  notes: >-
+    AI assistance included mathematical development, proof writing, implementation
+    of the Lean proofs and verification programs, and preparation of the paper,
+    metadata and Palomar submission.
+
+alignment:
+  statements:
+    - {source: "Theorem 2, classification under the final-summand hypothesis", lean: Insertion.classification, module: Solution, status: proved}
+    - {source: "Theorem 2, width-two specialization", lean: Insertion.width_two, module: Solution, status: proved}
+    - {source: "Section 1, each incomparable pair in the exceptional sums", lean: Insertion.incomparable_third, module: Solution, status: proved}
+    - {source: "Section 3, insertion counts and equal run totals", lean: Insertion.insertion_count, module: Solution, status: proved}
+    - {source: "Section 3.1, the common run mean and three rank bounds", lean: Insertion.rank_bounds, module: Solution, status: proved}
+    - {source: "Section 3.1, rank drop after deletion", lean: Insertion.rank_drop, module: Solution, status: proved}
+    - {source: "Section 3, the zero-mean case", lean: Insertion.zero_split, module: Solution, status: proved}
+    - {source: "Section 3.3, the obstruction at a positive mean", lean: Insertion.three_minima, module: Solution, status: proved}
+    - {source: "Section 2, majority order under the weak bound", lean: Insertion.majority_order, module: Solution, status: proved}
+    - {source: "Section 2, rank drop for an upper set", lean: Insertion.upper_rank, module: Solution, status: proved}
+    - {source: "Sections 3–3.1, identification of the first three labels", lean: Insertion.opening_labels, module: Solution, status: proved}
+    - {source: "Section 3, existence and position of the sole child", lean: Insertion.one_child, module: Solution, status: proved}
+    - {source: "Theorem 2, width at equality", lean: Insertion.width_conclusion, module: Solution, status: proved}
+    - {source: "Theorem 4 and Proposition 3, sharp consecutive threshold", lean: Consecutive.sharp, module: Solution, status: proved}
+    - {source: "Section 8, the one-third bound on a nonchain", lean: Consecutive.third, module: Solution, status: proved}
+    - {source: "Proposition 3, transfer through 7/20", lean: Consecutive.transfer, module: Solution, status: proved}
+    - {source: "Proposition 3, consecutive maximizers", lean: Consecutive.maximizers, module: Solution, status: proved}
+    - {source: "Theorem 3, necessary and sufficient comparisons", lean: Consecutive.minimal, module: Solution, status: proved}
+    - {source: "Theorem 3, finite sum bound", lean: Consecutive.size_bound, module: Solution, status: proved}
+    - {source: "Theorem 3, sharpness for every size and width bound", lean: Consecutive.attains, module: Solution, status: proved}
+
+fidelity:
+  divergences: >-
+    Theorem 1 for unrestricted nonchains is a written result. The separate
+    Lean implication requires PrefixInput, rank log-concavity for every
+    finite poset and Scores.IntegerTests. The integer tests are checked
+    outside the kernel. The classification selected for comparison is
+    Theorem 2 with the twoBelow hypothesis, which holds in width at most two.
+    In Theorem 3 the count is a finite sum also covering the empty order.
+    For Theorem 4, Lean includes both exact ordering and adjacent drops
+    strictly smaller than 1/100. The statement about all maximizing pairs
+    uses the bound 7/20 in Lean. The larger finite-size threshold is written
+    only. For Theorem 5 only the first scalar minimization with given
+    inequalities is formalized. The probabilistic argument, second branch
+    and limiting examples are outside the comparison.
+
+review:
+  status: unchecked
+  notes: "The results have not been independently reviewed. Local type checking, proof comparison and arithmetic tests are described in the README."
+

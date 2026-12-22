@@ -1,0 +1,31 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Insertion.classification",
+    "Insertion.width_two",
+    "Insertion.incomparable_third",
+    "Insertion.insertion_count",
+    "Insertion.rank_bounds",
+    "Insertion.rank_drop",
+    "Insertion.zero_split",
+    "Insertion.three_minima",
+    "Insertion.majority_order",
+    "Insertion.upper_rank",
+    "Insertion.opening_labels",
+    "Insertion.one_child",
+    "Insertion.width_conclusion",
+    "Consecutive.sharp",
+    "Consecutive.third",
+    "Consecutive.transfer",
+    "Consecutive.maximizers",
+    "Consecutive.minimal",
+    "Consecutive.size_bound",
+    "Consecutive.attains"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
